@@ -37,10 +37,11 @@ class MonitoringData
             ->whereIn('b.code', $codes->keys())
             ->where('s.effective_from', '<=', $filter['end'])
             ->where(fn ($q) => $q->whereNull('s.effective_until')->orWhere('s.effective_until', '>=', $filter['start']))
-            ->when(isset($filter['q']), function ($query) use ($filter) {
-                $term = '%'.$filter['q'].'%';
-                $query->where(fn ($q) => $q->where('m.terminal_code', 'like', $term)
-                    ->orWhere('s.merchant_name', 'like', $term));
+            ->when(isset($filter['q']) && trim($filter['q']) !== '', function ($query) use ($filter) {
+                $escaped = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], trim($filter['q']));
+                $term = '%'.$escaped.'%';
+                $query->where(fn ($q) => $q->whereRaw("m.terminal_code like ? escape '!'", [$term])
+                    ->orWhereRaw("s.merchant_name like ? escape '!'", [$term]));
             });
     }
 

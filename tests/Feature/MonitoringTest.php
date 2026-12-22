@@ -36,7 +36,6 @@ class MonitoringTest extends TestCase
         }
         $this->get('/status-edc')->assertSee('T02')->assertSee('Tanpa transaksi');
         $this->get('/merchant?q=T03&branch=B')->assertSee('Koperasi Cemara')->assertDontSee('Toko Anggrek');
-        $this->get('/qris')->assertSee('Sumber data QRIS belum tersedia');
         $this->from('/dashboard')->get('/dashboard?start=2026-12-20&end=2026-12-18')
             ->assertSessionHasErrors('end');
     }
@@ -67,5 +66,106 @@ class MonitoringTest extends TestCase
         } finally {
             @unlink($file);
         }
+    }
+
+    public function test_unpublished_batches_and_out_of_range_dates_are_excluded(): void
+    {
+        $now = ['created_at' => now(), 'updated_at' => now()];
+        $draftBatch = DB::table('import_batches')->insertGetId([
+            'source' => 'transaksi', 'reference' => 'draft-tx-01',
+            'status' => 'draft', 'imported_at' => now(), ...$now,
+        ]);
+        $publishedBatch = DB::table('import_batches')->where('reference', 'demo-transaksi-01')->value('id');
+        $snapshotId = DB::table('machine_snapshots')->first()->id;
+
+        DB::table('transactions')->insert([
+            [
+                'machine_snapshot_id' => $snapshotId, 'import_batch_id' => $draftBatch, 'source_row' => 2,
+                'local_date' => '2026-12-18', 'local_time' => '12:00:00', 'channel' => 'ON US', 'nominal' => 999000, ...$now,
+            ],
+            [
+                'machine_snapshot_id' => $snapshotId, 'import_batch_id' => $publishedBatch, 'source_row' => 10,
+                'local_date' => '2026-12-17', 'local_time' => '23:59:59', 'channel' => 'ON US', 'nominal' => 50000, ...$now,
+            ],
+            [
+                'machine_snapshot_id' => $snapshotId, 'import_batch_id' => $publishedBatch, 'source_row' => 11,
+                'local_date' => '2026-12-20', 'local_time' => '00:00:00', 'channel' => 'ON US', 'nominal' => 70000, ...$now,
+            ],
+        ]);
+
+        $summary = $this->actingAs($this->account('Administrator'))
+            ->get('/transaksi')
+            ->assertOk()
+            ->viewData('summary');
+
+        $this->assertSame(3, $summary['qty']);
+        $this->assertSame(100000, (int) $summary['total']);
+    }
+
+    public function test_search_escapes_like_wildcards(): void
+    {
+        $this->actingAs($this->account('Monitoring'));
+
+        $this->get('/transaksi?q=%25')
+            ->assertOk()
+            ->assertSee('0 baris transaksi')
+            ->assertDontSee('T01');
+
+        $this->get('/transaksi?q=T_1')
+            ->assertOk()
+            ->assertSee('0 baris transaksi')
+            ->assertDontSee('T01');
+
+        $this->get('/transaksi?q=%20T01%20')
+            ->assertOk()
+            ->assertSee('2 baris transaksi')
+            ->assertSee('T01');
+
+        $this->get('/transaksi?q=!')
+            ->assertOk()
+            ->assertSee('0 baris transaksi');
+    }
+
+    public function test_machine_branch_transfer_splits_activity_by_snapshot(): void
+    {
+        $now = ['created_at' => now(), 'updated_at' => now()];
+        $machineId = DB::table('machines')->where('terminal_code', 'T01')->value('id');
+        $branchB = DB::table('branches')->where('code', 'B')->value('id');
+        $masterBatch = DB::table('import_batches')->where('reference', 'demo-master-01')->value('id');
+        $txBatch = DB::table('import_batches')->where('reference', 'demo-transaksi-01')->value('id');
+
+        DB::table('machine_snapshots')
+            ->where('machine_id', $machineId)
+            ->where('effective_from', '2026-12-18')
+            ->update(['effective_until' => '2026-12-18']);
+
+        $newSnapshot = DB::table('machine_snapshots')->insertGetId([
+            'machine_id' => $machineId, 'branch_id' => $branchB, 'import_batch_id' => $masterBatch,
+            'merchant_name' => 'Toko Anggrek Pindah', 'admin_status' => 'AKTIF',
+            'effective_from' => '2026-12-19', ...$now,
+        ]);
+        DB::table('transactions')->insert([
+            'machine_snapshot_id' => $newSnapshot, 'import_batch_id' => $txBatch, 'source_row' => 20,
+            'local_date' => '2026-12-19', 'local_time' => '10:00:00', 'channel' => 'OFF US', 'nominal' => 30000, ...$now,
+        ]);
+
+        $this->actingAs($this->account('Administrator'));
+
+        // Cabang A hanya melihat aktivitas snapshot 18 Des (2 baris, Rp40.000).
+        $branchASummary = $this->get('/status-edc?branch=A&q=T01')->assertOk()->viewData('summary');
+        $this->assertSame(2, $branchASummary['qty']);
+        $this->assertSame(40000, (int) $branchASummary['total']);
+
+        // Cabang B hanya melihat aktivitas snapshot 19 Des (1 baris, Rp30.000).
+        $branchBSummary = $this->get('/status-edc?branch=B&q=T01')->assertOk()->viewData('summary');
+        $this->assertSame(1, $branchBSummary['qty']);
+        $this->assertSame(30000, (int) $branchBSummary['total']);
+
+        // Semua cabang menggabungkan aktivitas di bawah snapshot terbaru (3 baris, Rp70.000).
+        $all = $this->get('/status-edc?q=T01')->assertOk()->viewData('records');
+        $this->assertSame(1, $all->total());
+        $this->assertSame('Toko Anggrek Pindah', $all->first()->merchant_name);
+        $this->assertSame(3, (int) $all->first()->qty);
+        $this->assertSame(70000, (int) $all->first()->total);
     }
 }

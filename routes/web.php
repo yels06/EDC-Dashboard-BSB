@@ -18,7 +18,7 @@ Route::middleware(['auth', EnsureActive::class])->group(function () {
 
     foreach (config('menu') as $name => $menu) {
         $route = match ($name) {
-            'qris', 'pengaturan' => Route::view('/'.$name, 'pages.'.$name.'.index'),
+            'pengaturan' => Route::view('/'.$name, 'pages.'.$name.'.index'),
             default => Route::get('/'.$name, MonitoringController::class),
         };
         $route->can($menu['permission'])->name($name);
