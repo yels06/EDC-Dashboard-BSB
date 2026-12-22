@@ -1,7 +1,7 @@
 <?php
 
 // K01. Izin tindakan tetap terpisah dari izin melihat halaman.
-$monitor = ['dashboard.view', 'transactions.view', 'qris.view', 'machines.view'];
+$monitor = ['dashboard.view', 'transactions.view', 'machines.view'];
 $operator = [...$monitor, 'merchants.view', 'reports.view'];
 
 return [

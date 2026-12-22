@@ -36,7 +36,6 @@ class MonitoringTest extends TestCase
         }
         $this->get('/status-edc')->assertSee('T02')->assertSee('Tanpa transaksi');
         $this->get('/merchant?q=T03&branch=B')->assertSee('Koperasi Cemara')->assertDontSee('Toko Anggrek');
-        $this->get('/qris')->assertSee('Sumber data QRIS belum tersedia');
         $this->from('/dashboard')->get('/dashboard?start=2026-12-20&end=2026-12-18')
             ->assertSessionHasErrors('end');
     }
