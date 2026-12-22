@@ -1,0 +1,38 @@
+body.guest { display: grid; place-items: center; padding: 24px; }
+.login-frame { width: min(925px,100%); display: grid; grid-template-columns: 1fr 1.02fr; background: white; border-radius: 25px; overflow: hidden; box-shadow: 0 24px 72px #1543711c; }
+.welcome {
+    color: white; display: flex; flex-direction: column; gap: 75px; justify-content: space-between; isolation: isolate; position: relative; overflow: hidden;
+    padding: clamp(25px,4vw,55px);
+    background: radial-gradient(circle at 100% 10%, #0481eb, transparent 66%), linear-gradient(155deg,#0957ad,#05285a);
+}
+.welcome::before, .welcome::after {
+    content: ""; z-index: -1; position: absolute; border: 1px solid #ffffff24; width: 680px; height: 680px;
+    border-radius: 50%; left: 23%; top: 65%; box-shadow: 0 0 0 28px #ffffff07, 0 0 0 56px #ffffff08, 0 0 0 86px #ffffff07;
+}
+.welcome::after { left: -101%; top: -98%; }
+.eyebrow { letter-spacing: .17em; font-size: .78rem; font-weight: 750; }
+.welcome .eyebrow { color: #96e1ff; }
+.welcome h1 { margin-block: 11px 16px; font-size: clamp(2rem,3vw,2.78rem); letter-spacing: -.045em; }
+.welcome p { max-width: 35ch; color: #e3f1ff; line-height: 1.75; }
+.welcome-note { display: flex; align-items: center; gap: 9px; font-size: .85rem; color: #c7e4ff; }
+.signin { padding: clamp(30px,4.6vw,62px); align-self: center; }
+.signin h2 { font-size: 1.75rem; letter-spacing: -.04em; margin-bottom: 10px; }
+.signin p { color: var(--sub); font-size: .95rem; }
+.signin form { display: grid; gap: 17px; margin-top: 25px; }
+.signin .notice { margin-top: 15px; }
+.signin label { font-size: .93rem; gap: 8px; }
+.signin input, .signin form .button { height: 46px; font-size: 1rem; }
+.signin form .button { margin-top: 6px; }
+.signin .tip { margin-top: 20px; font-size: .83rem; }
+.pass-field { position: relative; }
+.pass-field input { padding-right: 48px; }
+.pass-field button { position: absolute; right: 3px; top: 3px; width: 40px; height: 40px; color: var(--sub); display: grid; place-items: center; }
+.pass-field button[aria-pressed="true"] { color: var(--blue); }
+@media (max-width: 740px) {
+    body.guest { padding: 15px; }
+    .login-frame { grid-template-columns: minmax(0,1fr); max-width: 470px; border-radius: 18px; }
+    .welcome { padding: 21px 25px; gap: 12px; }
+    .welcome > div:nth-child(2), .signin .icon-tile { display: none; }
+    .signin { padding: 26px; }
+    .signin h2 { font-size: 1.55rem; }
+}

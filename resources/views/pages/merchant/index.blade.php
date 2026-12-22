@@ -1,0 +1,18 @@
+@extends('layouts.app')
+@section('title', 'Merchant')
+@section('subtitle', 'Nama merchant dan penempatan terminal berdasarkan data master.')
+@section('content')
+    <x-period-filter :filter="$filter" :branches="$branches" :search="true" :channel="false"/>
+    <section class="panel">
+        <div class="section-title"><h2>Daftar terminal</h2><span class="muted">{{ $records->total() }} terminal</span></div>
+        <x-data-table caption="Merchant per terminal" :headers="['Nama merchant', 'Terminal', 'Jenis', 'Cabang']">
+            @forelse ($records as $machine)
+                <tr><td><b>{{ $machine->merchant_name }}</b></td><td>{{ $machine->terminal_code }}</td><td>{{ $machine->type }}</td><td>{{ $machine->branch }}</td></tr>
+            @empty
+                <tr><td colspan="4" class="empty">Tidak ada merchant yang sesuai.</td></tr>
+            @endforelse
+        </x-data-table>
+        {{ $records->links() }}
+    </section>
+    <p class="footnote">Setiap baris mewakili satu terminal. Pengelompokan merchant unik menunggu ID merchant resmi.</p>
+@endsection

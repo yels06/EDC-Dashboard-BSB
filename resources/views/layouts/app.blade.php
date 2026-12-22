@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>@yield('title') · {{ config('app.name') }}</title>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+</head>
+<body class="workspace">
+    <a class="skip" href="#main">Langsung ke isi</a>
+    <div class="backdrop" data-close-menu hidden></div>
+    <x-sidebar />
+    <div class="workarea">
+        <x-topbar />
+        <main id="main" tabindex="-1">
+            <header class="heading">
+                <div>
+                    <h1>@yield('title')</h1>
+                    <p>@yield('subtitle')</p>
+                </div>
+                @yield('actions')
+            </header>
+            @yield('content')
+        </main>
+        <footer>Bank Sumsel Babel <span>·</span> E-Channel <span>·</span> Demo lokal dengan data sintetis</footer>
+    </div>
+</body>
+</html>

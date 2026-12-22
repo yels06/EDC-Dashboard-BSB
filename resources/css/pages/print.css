@@ -1,0 +1,15 @@
+body.print-view { background: white; }
+.print-view main { max-width: 950px; margin-inline: auto; padding: 30px; }
+.print-view .heading { margin-block: 32px; }
+.print-view .actions { justify-content: end; }
+@media print {
+    @page { size: A4 portrait; margin: 16mm; }
+    body.print-view { min-height: 0; height: auto; }
+    body.print-view main { padding: 0; }
+    .print-view .actions { display: none; }
+    .print-view .table-wrap { overflow: visible; }
+    .print-view table { font-size: 10pt; }
+    .print-view thead { display: table-header-group; }
+    .print-view tr { break-inside: avoid; }
+    .print-view th, .print-view td { padding: 7pt; }
+}

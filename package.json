@@ -1,0 +1,18 @@
+{
+    "name": "bsb-echannel",
+    "private": true,
+    "type": "module",
+    "engines": { "node": ">=22.12.0" },
+    "scripts": { "dev": "vite", "build": "vite build" },
+    "devDependencies": {
+        "@tailwindcss/vite": "^4.1",
+        "laravel-vite-plugin": "^3.0",
+        "tailwindcss": "^4.1",
+        "vite": "^8.0"
+    },
+    "dependencies": {
+        "@fontsource-variable/inter": "^5.2",
+        "chart.js": "^4.5",
+        "lucide": "^0.577.0"
+    }
+}

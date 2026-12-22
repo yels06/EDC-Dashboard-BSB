@@ -1,0 +1,51 @@
+import {
+    createIcons, House, ArrowRightLeft, QrCode, MonitorCheck, Store, FileChartColumn,
+    Settings, CloudUpload, Database, FileDown, LogOut, ShieldCheck, PanelLeftOpen,
+    Banknote, CirclePause, MonitorSmartphone, X, CircleCheck, ArrowRight, LockKeyhole,
+    ListFilter, Info, Printer, Eye, EyeOff, ChartPie,
+} from 'lucide';
+
+createIcons({
+    nameAttr: 'data-icon',
+    attrs: { 'aria-hidden': 'true', 'stroke-width': 1.9 },
+    icons: {
+        House, ArrowRightLeft, QrCode, MonitorCheck, Store, FileChartColumn,
+        Settings, CloudUpload, Database, FileDown, LogOut, ShieldCheck, PanelLeftOpen,
+        Banknote, CirclePause, MonitorSmartphone, X, CircleCheck, ArrowRight, LockKeyhole,
+        ListFilter, Info, Printer, Eye, EyeOff, ChartPie,
+    },
+});
+
+const toggle = document.querySelector('#toggle');
+const menu = document.querySelector('#sidebar');
+const overlay = document.querySelector('.backdrop');
+const page = document.querySelector('.workarea');
+
+function setMenu(open, restoreFocus = true) {
+    document.body.classList.toggle('menu-open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+    overlay.hidden = !open;
+    page.inert = open;
+    if (open) menu.querySelector('[data-close-menu]').focus();
+    else if (restoreFocus) toggle.focus();
+}
+
+if (toggle) {
+    toggle.addEventListener('click', () => setMenu(true));
+    document.querySelectorAll('[data-close-menu]').forEach(el => el.addEventListener('click', () => setMenu(false)));
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && !overlay.hidden) setMenu(false);
+    });
+    window.matchMedia('(min-width: 1024px)').addEventListener('change', () => setMenu(false, false));
+}
+
+document.querySelector('#reveal')?.addEventListener('click', e => {
+    const input = document.querySelector('#password');
+    const show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    e.currentTarget.setAttribute('aria-pressed', String(show));
+    e.currentTarget.setAttribute('aria-label', show ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
+});
+document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
+
+if (document.querySelector('#channels')) import('./pages/dashboard.js');

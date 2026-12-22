@@ -1,0 +1,129 @@
+# Peta folder bsb-echannel
+
+Jalur relatif terhadap folder utama setelah ZIP diekstrak. Pilih nama file untuk membukanya dari repositori. Daftar ini mencakup kode tim dan mengabaikan isi folder runtime yang dibuat saat instalasi.
+
+## Titik masuk
+
+- Web dimulai dari [public/index.php](../public/index.php) dan dipetakan dalam [routes/web.php](../routes/web.php).
+- Tata letak internal dimulai dari [app.blade.php](../resources/views/layouts/app.blade.php). Berkas itu memasang komponen sidebar dan topbar.
+- Akses awal ada di [config/access.php](../config/access.php). Periksa juga [config/menu.php](../config/menu.php) untuk hubungan rute dan izin.
+- [README](../README.md) memuat setup, tanggung jawab dan skenario uji.
+
+## Struktur kode
+
+- **.github/**
+    - [pull_request_template.md](../.github/pull_request_template.md)
+- **app/**
+    - **Http/**
+        - **Controllers/**
+            - **Auth/**
+                - [SessionController.php](../app/Http/Controllers/Auth/SessionController.php)
+            - [MonitoringController.php](../app/Http/Controllers/MonitoringController.php)
+            - [ReportController.php](../app/Http/Controllers/ReportController.php)
+        - **Middleware/**
+            - [EnsureActive.php](../app/Http/Middleware/EnsureActive.php)
+        - **Requests/**
+            - [PeriodRequest.php](../app/Http/Requests/PeriodRequest.php)
+    - **Models/**
+        - [User.php](../app/Models/User.php)
+    - **Providers/**
+        - [AppServiceProvider.php](../app/Providers/AppServiceProvider.php)
+    - **Services/**
+        - **Imports/**
+            - [README.md](../app/Services/Imports/README.md)
+        - **Monitoring/**
+            - [MonitoringData.php](../app/Services/Monitoring/MonitoringData.php)
+        - **Reports/**
+            - [DailyReport.php](../app/Services/Reports/DailyReport.php)
+- **bootstrap/**
+    - [app.php](../bootstrap/app.php)
+    - [providers.php](../bootstrap/providers.php)
+- **config/**
+    - [access.php](../config/access.php)
+    - [app.php](../config/app.php)
+    - [menu.php](../config/menu.php)
+- **database/**
+    - **migrations/**
+        - [2026_12_01_000001_create_access_tables.php](../database/migrations/2026_12_01_000001_create_access_tables.php)
+        - [2026_12_01_000002_create_monitoring_tables.php](../database/migrations/2026_12_01_000002_create_monitoring_tables.php)
+    - **seeders/**
+        - [DatabaseSeeder.php](../database/seeders/DatabaseSeeder.php)
+        - [DemoSeeder.php](../database/seeders/DemoSeeder.php)
+        - [RoleSeeder.php](../database/seeders/RoleSeeder.php)
+- **public/**
+    - [.htaccess](../public/.htaccess)
+    - [index.php](../public/index.php)
+- **resources/**
+    - **css/**
+        - **pages/**
+            - [auth.css](../resources/css/pages/auth.css)
+            - [dashboard.css](../resources/css/pages/dashboard.css)
+            - [print.css](../resources/css/pages/print.css)
+        - [app.css](../resources/css/app.css)
+    - **js/**
+        - **pages/**
+            - [dashboard.js](../resources/js/pages/dashboard.js)
+        - [app.js](../resources/js/app.js)
+    - **views/**
+        - **components/**
+            - [badge.blade.php](../resources/views/components/badge.blade.php)
+            - [brand.blade.php](../resources/views/components/brand.blade.php)
+            - [daily-table.blade.php](../resources/views/components/daily-table.blade.php)
+            - [data-table.blade.php](../resources/views/components/data-table.blade.php)
+            - [period-filter.blade.php](../resources/views/components/period-filter.blade.php)
+            - [sidebar.blade.php](../resources/views/components/sidebar.blade.php)
+            - [stat-card.blade.php](../resources/views/components/stat-card.blade.php)
+            - [stats.blade.php](../resources/views/components/stats.blade.php)
+            - [topbar.blade.php](../resources/views/components/topbar.blade.php)
+            - [transaction-table.blade.php](../resources/views/components/transaction-table.blade.php)
+        - **errors/**
+            - [403.blade.php](../resources/views/errors/403.blade.php)
+        - **layouts/**
+            - [app.blade.php](../resources/views/layouts/app.blade.php)
+            - [auth.blade.php](../resources/views/layouts/auth.blade.php)
+        - **pages/**
+            - **auth/**
+                - [login.blade.php](../resources/views/pages/auth/login.blade.php)
+            - **dashboard/**
+                - [index.blade.php](../resources/views/pages/dashboard/index.blade.php)
+            - **impor/**
+                - [index.blade.php](../resources/views/pages/impor/index.blade.php)
+            - **laporan/**
+                - [cetak.blade.php](../resources/views/pages/laporan/cetak.blade.php)
+                - [index.blade.php](../resources/views/pages/laporan/index.blade.php)
+            - **merchant/**
+                - [index.blade.php](../resources/views/pages/merchant/index.blade.php)
+            - **pengaturan/**
+                - [index.blade.php](../resources/views/pages/pengaturan/index.blade.php)
+            - **qris/**
+                - [index.blade.php](../resources/views/pages/qris/index.blade.php)
+            - **status-edc/**
+                - [index.blade.php](../resources/views/pages/status-edc/index.blade.php)
+            - **transaksi/**
+                - [index.blade.php](../resources/views/pages/transaksi/index.blade.php)
+- **routes/**
+    - [console.php](../routes/console.php)
+    - [web.php](../routes/web.php)
+- **tests/**
+    - **Feature/**
+        - [MonitoringTest.php](../tests/Feature/MonitoringTest.php)
+        - [RoleTest.php](../tests/Feature/RoleTest.php)
+    - [TestCase.php](../tests/TestCase.php)
+    - [bootstrap.php](../tests/bootstrap.php)
+- [.env.example](../.env.example)
+- [README.md](../README.md)
+- [artisan](../artisan)
+- [composer.json](../composer.json)
+- [composer.lock](../composer.lock)
+- [package-lock.json](../package-lock.json)
+- [package.json](../package.json)
+- [phpunit.xml](../phpunit.xml)
+- [setup.php](../setup.php)
+- [vite.config.js](../vite.config.js)
+
+## Folder saat aplikasi berjalan
+
+- **storage/app/private/** menyimpan file privat ketika modul impor sudah diaktifkan.
+- **storage/framework/** dan **bootstrap/cache/** menyimpan file hasil proses Laravel.
+- **storage/logs/** berisi log lokal.
+- **vendor/** dan **node_modules/** diisi Composer dan npm. Hasil build Vite berada di **public/build/**.
