@@ -5,9 +5,9 @@ namespace App\Services\Imports;
 class RowNormalizer
 {
     // Nilai berasal dari pemetaan sumber, tanpa ketergantungan pada format berkas.
-    public function normalize(string $source, string $sheet, array $values): array
+    public function normalize(string $source, string $sheet, array $values, ?array $headers = null): array
     {
-        $headers = config("imports.headers.$source");
+        $headers ??= config("imports.headers.$source");
         $data = $errors = [];
         foreach ($headers as $column => $key) {
             $raw = $values[$key] ?? '';
@@ -17,7 +17,7 @@ class RowNormalizer
             }
             $value = trim($raw, ' ');
             if ($value === '') {
-                if ($key === 'effective_until') {
+                if (in_array($key, ['effective_until', 'admin_status', 'amount', 'pcode', 'respcode'], true)) {
                     $data[$key] = null;
                 } else {
                     $errors[$column] = 'Kolom ini wajib diisi.';
@@ -28,6 +28,8 @@ class RowNormalizer
             $error = match ($key) {
                 'terminal_code' => $this->codeError($value, 48),
                 'branch_code' => $this->codeError($value, 32),
+                'pcode', 'respcode' => $this->codeError($value, 32),
+                'admin_status' => $this->codeError($value, 40),
                 'merchant_name' => mb_strlen($value) <= 255 && ! preg_match('/[\x00-\x1f\x7f]|^=/u', $value)
                     ? null : 'Gunakan teks hingga 255 karakter tanpa rumus atau karakter kendali.',
                 'effective_from', 'effective_until', 'local_date' => $this->dateError($value),
@@ -35,7 +37,7 @@ class RowNormalizer
                     ? null : 'Gunakan jam yang valid dalam format HH:MM:SS.',
                 'channel' => strtoupper($value) === $sheet && in_array($sheet, config('imports.sheets.transaksi'), true)
                     ? null : 'Kanal harus sama dengan nama sheet atau kanal CSV yang dipilih.',
-                'nominal' => preg_match('/^-?\d{1,18}(?:\.\d{1,2})?$/D', $value)
+                'nominal', 'amount' => preg_match('/^-?\d{1,18}(?:\.\d{1,2})?$/D', $value)
                     ? null : 'Gunakan hingga 18 digit dan dua angka desimal, dengan titik tanpa pemisah ribuan.',
             };
             if ($error !== null) {
@@ -46,7 +48,7 @@ class RowNormalizer
             $data[$key] = match ($key) {
                 'branch_code' => strtoupper($value),
                 'channel' => $sheet,
-                'nominal' => $this->decimal($value),
+                'nominal', 'amount' => $this->decimal($value),
                 default => $value,
             };
         }

@@ -26,11 +26,31 @@
     </section>
 
     @if ($batch->status === 'rejected')
-        <p class="notice error" role="alert">Batch ditolak. Perbaiki berkas sesuai hasil pemeriksaan, lalu unggah kembali. Rekap belum berubah.</p>
+        @if ($batch->source === 'transaksi' && collect($issues)->contains(fn ($issue) => $issue['column'] === 'CABANG' && str_starts_with($issue['reason'], 'Kode cabang belum terdaftar.')))
+            <div class="notice error" role="alert">
+                <i data-icon="Info"></i>
+                <div>
+                    <strong>Kode kantor belum tersedia untuk impor transaksi.</strong>
+                    <p>Pastikan master mesin yang memuat kantor tersebut sudah berstatus <b>Terbit</b>, lalu unggah ulang transaksi.</p>
+                    @can('imports.history')
+                        <a class="link mt-2" href="{{ route('impor.history') }}">Buka riwayat impor master <i data-icon="ArrowRight"></i></a>
+                    @endcan
+                </div>
+            </div>
+        @else
+            <p class="notice error" role="alert">Batch ditolak. Perbaiki berkas sesuai hasil pemeriksaan, lalu unggah kembali. Rekap belum berubah.</p>
+        @endif
     @elseif ($batch->status === 'preview' && ! $sample)
         <p class="notice error" role="alert">Pratinjau tidak tersedia. Berkas sumber mungkin berubah atau tidak dapat dibaca. Unggah kembali berkas untuk melanjutkan.</p>
     @elseif ($batch->status === 'preview')
-        <p class="notice"><i data-icon="Info"></i>Data masih dalam pratinjau. Rekap baru berubah setelah Administrator mengonfirmasi publikasi.</p>
+        <p class="notice">
+            <i data-icon="Info"></i>
+            @if ($batch->source === 'master')
+                Master telah lolos pemeriksaan dan menunggu publikasi. Konfirmasi publikasi agar mesin dan kode kantor tersedia untuk impor transaksi.
+            @else
+                Data transaksi telah lolos pemeriksaan dan menunggu publikasi. Rekap akan diperbarui setelah Administrator mengonfirmasi.
+            @endif
+        </p>
     @endif
 
     @if ($issues)
@@ -52,8 +72,24 @@
         </section>
     @endif
 
+    @if ($batch->status === 'preview' && ! empty($newBranches))
+        <details class="panel p-5">
+            <summary class="cursor-pointer font-semibold">{{ count($newBranches) }} kode kantor baru akan didaftarkan saat publikasi</summary>
+            <p class="muted mt-2">Nama awal mengikuti kode kantor. Perbarui nama resminya melalui Pengaturan Cabang.</p>
+            <p class="mt-2 wrap-anywhere">{{ implode(', ', $newBranches) }}</p>
+        </details>
+    @endif
+
+    @if ($canPublish && $sample && $batch->status === 'preview')
+        <form class="admin-actions" action="{{ route('impor.publish', $batch->id) }}" method="post">
+            @csrf
+            <button type="submit" class="button primary"><i data-icon="CircleCheck"></i>Konfirmasi dan publikasikan</button>
+            <span class="muted">Semua {{ $batch->row_count }} baris dalam batch ini akan dipublikasikan.</span>
+        </form>
+    @endif
+
     @if ($sample)
-        @php($columns = config('imports.headers.'.$batch->source))
+        @php($columns = $columns ?? config('imports.headers.'.$batch->source))
         <section class="panel">
             <div class="section-title"><h2>Pratinjau data</h2><x-badge>{{ count($sample) }} baris contoh</x-badge></div>
             <x-data-table caption="Contoh data setelah normalisasi" :headers="['Lembar', 'Baris', ...array_keys($columns)]">
@@ -70,13 +106,7 @@
         </section>
     @endif
 
-    @if ($canPublish && $sample && $batch->status === 'preview')
-        <form class="admin-actions" action="{{ route('impor.publish', $batch->id) }}" method="post">
-            @csrf
-            <button type="submit" class="button primary"><i data-icon="CircleCheck"></i>Konfirmasi dan publikasikan</button>
-            <span class="muted">Semua baris dalam batch ini akan dipublikasikan.</span>
-        </form>
-    @elseif ($canRecover && in_array($batch->status, ['published', 'withdrawn'], true))
+    @if ($canRecover && in_array($batch->status, ['published', 'withdrawn'], true))
         @php($withdraw = $batch->status === 'published')
         <details class="panel p-5">
             <summary class="cursor-pointer font-semibold">{{ $withdraw ? 'Tarik batch dari rekap' : 'Pulihkan batch ke rekap' }}</summary>

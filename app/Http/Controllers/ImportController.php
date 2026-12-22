@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Middleware\EnsureGlobalAdministrator;
 use App\Http\Requests\UploadImportRequest;
 use App\Services\Imports\BatchAccess;
 use App\Services\Imports\ImportService;
@@ -47,10 +48,21 @@ class ImportController
 
         $issues = json_decode($batch->issues ?? '[]', true);
         $sample = $batch->status === 'preview' ? $this->imports->sample($batch) : [];
-        $canPublish = $this->access->canPublish($user) && count($sample) > 0;
+        $newBranches = json_decode($batch->pending_branch_codes ?? '[]', true);
+        $columns = config('imports.headers.'.$batch->source);
+        $extra = $batch->source === 'master'
+            ? ['STS' => 'admin_status']
+            : ['AMOUNT' => 'amount', 'PCODE' => 'pcode', 'RESPCODE' => 'respcode'];
+        foreach ($extra as $label => $field) {
+            if (collect($sample)->contains(fn ($record) => array_key_exists($field, $record['data']))) {
+                $columns[$label] = $field;
+            }
+        }
+        $canPublish = $this->access->canPublish($user) && count($sample) > 0
+            && (! $newBranches || EnsureGlobalAdministrator::allows($user));
         $canRecover = $this->access->canRecover($user, $batch);
 
-        return view('pages.impor.show', compact('batch', 'sample', 'issues', 'canPublish', 'canRecover'));
+        return view('pages.impor.show', compact('batch', 'sample', 'issues', 'newBranches', 'columns', 'canPublish', 'canRecover'));
     }
 
     public function publish(Request $request, int $batch): RedirectResponse

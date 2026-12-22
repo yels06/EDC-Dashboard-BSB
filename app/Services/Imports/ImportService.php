@@ -2,6 +2,7 @@
 
 namespace App\Services\Imports;
 
+use App\Http\Middleware\EnsureGlobalAdministrator;
 use App\Models\User;
 use App\Services\AuditLog;
 use Closure;
@@ -46,6 +47,9 @@ class ImportService
                 $current = User::lockForUpdate()->findOrFail($actor->id);
                 abort_unless($current->is_active && $current->session_version === $actor->session_version
                     && $current->can('imports.create'), 403);
+                abort_if($inspection->newBranchCodes && ! EnsureGlobalAdministrator::allows($current), 403);
+                $attributes['pending_branch_codes'] = $inspection->newBranchCodes
+                    ? json_encode($inspection->newBranchCodes, JSON_THROW_ON_ERROR) : null;
                 $id = DB::table('import_batches')->insertGetId($attributes + $this->validationFields($inspection));
                 // Batch global dengan cakupan yang tidak lengkap tetap khusus akses global.
                 $codes = $actor->all_branches
@@ -105,7 +109,7 @@ class ImportService
         return $sample;
     }
 
-    private function previewBranchCodes(int $batchId): array
+    private function previewBranchCodes(int $batchId, bool $hasNewBranches): array
     {
         // Periksa sebelum validasi baris agar kode yang diganti tidak dianggap cabang asing.
         $links = DB::table('import_batch_branches as link')
@@ -113,7 +117,7 @@ class ImportService
             ->where('link.import_batch_id', $batchId)->orderBy('link.branch_id')
             ->lockForUpdate()->get(['link.branch_id', 'link.preview_code', 'b.code']);
 
-        if ($links->isEmpty() || $links->contains(fn ($link) => $link->preview_code !== strtoupper($link->code))) {
+        if ((! $hasNewBranches && $links->isEmpty()) || $links->contains(fn ($link) => $link->preview_code !== strtoupper($link->code))) {
             throw ValidationException::withMessages([
                 'batch' => 'Pemetaan kode cabang berubah atau belum tercatat. Buat pratinjau baru dengan mengunggah ulang berkas.',
             ]);
@@ -132,19 +136,22 @@ class ImportService
             if (! $source) {
                 throw ValidationException::withMessages(['file' => 'Berkas berubah atau hilang. Unggah kembali untuk diperiksa.']);
             }
-            $approved = $this->previewBranchCodes($batch->id);
+            $newBranches = json_decode($batch->pending_branch_codes ?? '[]', true, 512, JSON_THROW_ON_ERROR);
+            abort_if($newBranches && ! EnsureGlobalAdministrator::allows($current), 403);
+            $approved = $this->previewBranchCodes($batch->id, (bool) $newBranches);
             $inspection = $this->validator->inspect($current, $batch->source, $source);
             $query = DB::table('import_batches')->where('id', $batch->id);
             if ($inspection->errorCount) {
                 $query->update($this->validationFields($inspection));
                 return false;
             }
-            if ($approved !== $inspection->branchCodes || $inspection->rowCount !== $batch->row_count) {
+            if ($approved !== $inspection->branchCodes || $newBranches !== $inspection->newBranchCodes
+                || $inspection->rowCount !== $batch->row_count) {
                 throw ValidationException::withMessages(['batch' => 'Data atau cabang berubah. Buat pratinjau baru.']);
             }
 
-            $this->writer->insert($batch, $inspection);
-            $query->update(['status' => 'published', 'imported_at' => now(), 'updated_at' => now()]);
+            $this->writer->insert($batch, $inspection, $current);
+            $query->update(['status' => 'published', 'pending_branch_codes' => null, 'imported_at' => now(), 'updated_at' => now()]);
 
             return true;
         });

@@ -2,6 +2,7 @@
 
 namespace App\Services\Imports;
 
+use App\Http\Middleware\EnsureGlobalAdministrator;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
@@ -18,7 +19,7 @@ class ImportValidator
 
         $terminals = [];
         foreach ($input->rows() as $record) {
-            if ($record['row'] > 1) {
+            if ($record['row'] > 1 && ! ($record['header_error'] ?? false)) {
                 ++$result->rowCount;
             }
             foreach ($record['errors'] ?? [] as $column => $reason) {
@@ -32,11 +33,17 @@ class ImportValidator
             $branch = $branches->get($code);
             if (! $branch) {
                 abort_unless($user->all_branches, 403);
-                $result->scopeComplete = false;
-                $result->issue($record, 'CABANG', 'Kode cabang belum terdaftar.');
-                continue;
+                if ($source === 'master' && ($record['bank_workbook'] ?? false) && isset($record['data'])
+                    && EnsureGlobalAdministrator::allows($user)) {
+                    $result->newBranchCodes[] = $code;
+                } else {
+                    $result->scopeComplete = false;
+                    $result->issue($record, 'CABANG', 'Kode cabang belum terdaftar.');
+                    continue;
+                }
+            } else {
+                $result->branchCodes[$branch] = $code;
             }
-            $result->branchCodes[$branch] = $code;
             if (! isset($record['data'])) {
                 continue;
             }
@@ -45,6 +52,8 @@ class ImportValidator
         }
 
         ksort($result->branchCodes, SORT_NUMERIC);
+        $result->newBranchCodes = array_values(array_unique($result->newBranchCodes));
+        sort($result->newBranchCodes, SORT_STRING);
         if (! $result->records) {
             if (! $result->errorCount) {
                 $result->issue(['sheet' => 'Berkas', 'row' => 1], 'Data', 'Tidak ada data untuk diimpor.');
@@ -90,6 +99,10 @@ class ImportValidator
             // SQLite bisa menyimpan desimal besar sebagai REAL dan membulatkan sen.
             if ($sqlite && number_format((float) $data['nominal'], 2, '.', '') !== $data['nominal']) {
                 $result->issue($record, 'NOMINAL', 'Presisi nominal melebihi kemampuan SQLite lokal.');
+                continue;
+            }
+            if ($sqlite && isset($data['amount']) && number_format((float) $data['amount'], 2, '.', '') !== $data['amount']) {
+                $result->issue($record, 'AMOUNT', 'Presisi amount melebihi kemampuan SQLite lokal.');
                 continue;
             }
             $matching = array_filter($placements[$code], fn ($s) => $s->branch_id == $record['branch_id']

@@ -51,12 +51,18 @@ class SpreadsheetSource implements ImportSource
         }
     }
 
-    private function table(string $sheet, iterable $rows): iterable
+    private function table(string $sheet, iterable $rows, ?array $workbookHeaders = null, int $headerRow = 1): iterable
     {
-        $headers = config("imports.headers.$this->source");
+        $headers = $workbookHeaders ?? config("imports.headers.$this->source");
+        $validationHeaders = array_filter($headers);
+        if ($workbookHeaders !== null) {
+            $validationHeaders += $this->source === 'master'
+                ? ['SELESAI' => 'effective_until']
+                : ['KANAL' => 'channel'];
+        }
         $normalizer = new RowNormalizer();
         foreach ($rows as $row => $cells) {
-            if ($row > config('imports.max_rows') + 1) {
+            if ($row > config('imports.max_rows') + $headerRow) {
                 yield $this->error($sheet, $row, 'Data', 'Jumlah baris melebihi batas impor.');
                 return;
             }
@@ -64,12 +70,15 @@ class SpreadsheetSource implements ImportSource
                 yield $this->error($sheet, $row, 'CSV', 'Gunakan CSV UTF-8, satu catatan per baris (maksimal 8 KiB) dan tanda petik yang lengkap.');
                 return;
             }
-            if ($row === 1) {
+            if ($row < $headerRow) {
+                continue;
+            }
+            if ($row === $headerRow) {
                 $columns = array_map(fn ($value) => is_string($value) ? strtoupper(trim($value)) : '', $cells);
                 $missing = array_diff(array_keys($headers), $columns);
                 if ($missing || count($columns) !== count($headers)) {
                     $reason = $missing ? 'Kolom wajib tidak ditemukan.' : 'Terdapat kolom tambahan atau berulang.';
-                    yield $this->error($sheet, 1, $missing ? implode(', ', $missing) : 'Header', $reason);
+                    yield $this->error($sheet, $row, $missing ? implode(', ', $missing) : 'Header', $reason) + ['header_error' => true];
                     return;
                 }
                 $keys = array_map(fn ($column) => $headers[$column], $columns);
@@ -82,13 +91,28 @@ class SpreadsheetSource implements ImportSource
                 yield $this->error($sheet, $row, 'Kolom', 'Jumlah kolom tidak sesuai dengan header.');
                 continue;
             }
-            $values = array_combine($keys, $cells);
-            foreach ($values as $key => $value) {
-                if (is_int($value) || is_float($value)) {
-                    $values[$key] = $this->excelNumber($key, $value);
+            $values = [];
+            foreach ($keys as $index => $key) {
+                if ($key === null) {
+                    continue;
                 }
+                $value = $cells[$index];
+                if ($workbookHeaders !== null) {
+                    $value = $this->workbookValue($key, $value);
+                }
+                if (is_int($value) || is_float($value)) {
+                    $value = $this->excelNumber($key, $value);
+                }
+                $values[$key] = $value;
             }
-            yield ['sheet' => $sheet, 'row' => $row, ...$normalizer->normalize($this->source, $sheet, $values)];
+            if ($workbookHeaders !== null && $this->source === 'transaksi') {
+                $values['channel'] = $sheet;
+            }
+            yield [
+                'sheet' => $sheet, 'row' => $row,
+                ...($workbookHeaders === null ? [] : ['bank_workbook' => true]),
+                ...$normalizer->normalize($this->source, $sheet, $values, $validationHeaders),
+            ];
         }
     }
 
@@ -130,15 +154,27 @@ class SpreadsheetSource implements ImportSource
         }
         $reader = (new Xlsx())->setReadDataOnly(true)->setReadEmptyCells(false);
         $info = $reader->listWorksheetInfo($this->path);
-        if (count($info) !== count($sheets) || array_diff($sheets, array_column($info, 'worksheetName'))) {
+        $names = array_column($info, 'worksheetName');
+        $layout = config("imports.workbooks.$this->source");
+        $summary = $layout['summary_sheet'] ?? null;
+        $bankWidth = count($layout['headers'] ?? []);
+        $standardWidth = count(config("imports.headers.$this->source"));
+        $bankWorkbook = ($summary !== null && in_array($summary, $names, true))
+            || ($bankWidth !== $standardWidth && in_array($bankWidth, array_column($info, 'totalColumns'), true));
+        $allowed = $sheets;
+        if ($bankWorkbook && $summary !== null && in_array($summary, $names, true)) {
+            $allowed[] = $summary;
+        }
+        if (count($info) !== count($allowed) || array_diff($allowed, $names)) {
             yield $this->error('XLSX', 1, 'Sheet', 'Nama dan jumlah lembar harus sesuai dengan daftar ini ('.implode(', ', $sheets).').');
             return;
         }
 
-        $width = count(config("imports.headers.$this->source"));
+        $width = $bankWorkbook ? $bankWidth : $standardWidth;
+        $maxHeaderRow = $bankWorkbook && $this->source === 'master' ? 2 : 1;
         $rows = 0;
         foreach ($info as $sheet) {
-            $rows += max(0, $sheet['totalRows'] - 1);
+            $rows += max(0, $sheet['totalRows'] - $maxHeaderRow);
             if ($rows > config('imports.max_rows') || $sheet['totalColumns'] > $width) {
                 yield $this->error($sheet['worksheetName'], 1, 'Ukuran', 'Jumlah baris atau kolom melewati batas format impor.');
                 return;
@@ -149,14 +185,31 @@ class SpreadsheetSource implements ImportSource
         try {
             $book = $reader->load($this->path);
             Date::setExcelCalendar($book->getExcelCalendar());
-            foreach ($sheets as $name) {
+            $rows = 0;
+            foreach ($allowed as $name) {
                 $sheet = $book->getSheetByName($name);
-                if (! $sheet || $sheet->getHighestDataRow() > config('imports.max_rows') + 1
+                if (! $sheet || $sheet->getHighestDataRow() > config('imports.max_rows') + $maxHeaderRow
                     || Coordinate::columnIndexFromString($sheet->getHighestDataColumn()) > $width) {
                     yield $this->error($name, 1, 'Sheet', 'Struktur sheet tidak sesuai format impor.');
                     return;
                 }
-                yield from $this->table($name, $this->excelRows($sheet, $width));
+                $headerRow = 1;
+                if ($maxHeaderRow === 2 && ! $this->hasHeaders($sheet, 1, $layout['headers'])) {
+                    $headerRow = 2;
+                }
+                $rows += max(0, $sheet->getHighestDataRow() - $headerRow);
+                if ($rows > config('imports.max_rows')) {
+                    yield $this->error($name, $headerRow, 'Ukuran', 'Jumlah baris melewati batas impor.') + ['header_error' => true];
+                    return;
+                }
+                // Lembar gabungan hanya rekap dari EDC dan MINI ATM.
+                if ($bankWorkbook && $name === $summary) {
+                    if (! $this->hasHeaders($sheet, $headerRow, $layout['headers'])) {
+                        yield $this->error($name, $headerRow, 'Header', 'Header lembar gabungan tidak sesuai format master mesin.') + ['header_error' => true];
+                    }
+                    continue;
+                }
+                yield from $this->table($name, $this->excelRows($sheet, $width), $bankWorkbook ? $layout['headers'] : null, $headerRow);
             }
         } finally {
             Date::setExcelCalendar($calendar);
@@ -164,6 +217,17 @@ class SpreadsheetSource implements ImportSource
                 $book->disconnectWorksheets();
             }
         }
+    }
+
+    private function hasHeaders(Worksheet $sheet, int $row, array $headers): bool
+    {
+        $actual = [];
+        for ($col = 1; $col <= count($headers); ++$col) {
+            $value = $sheet->getCell([$col, $row])->getValue();
+            $actual[] = is_string($value) ? strtoupper(trim($value)) : '';
+        }
+
+        return ! array_diff(array_keys($headers), $actual);
     }
 
     private function validArchive(): bool
@@ -183,7 +247,8 @@ class SpreadsheetSource implements ImportSource
                 $expanded += $entry['size'];
                 if ($expanded > config('imports.max_expanded_kb') * 1024
                     || $entry['encryption_method'] !== ZipArchive::EM_NONE
-                    || str_ends_with(strtolower($entry['name']), '.bin')) {
+                    || (str_ends_with(strtolower($entry['name']), '.bin')
+                        && ! preg_match('#\Axl/printerSettings/printerSettings[1-9][0-9]*\.bin\z#D', $entry['name']))) {
                     return false;
                 }
             }
@@ -210,9 +275,34 @@ class SpreadsheetSource implements ImportSource
         }
     }
 
+    private function workbookValue(string $key, mixed $value): mixed
+    {
+        // KANTOR/VXBRCH dikirim sebagai bilangan bulat. Kode teks tetap dipertahankan.
+        if ($key === 'branch_code' && (is_int($value) || is_float($value))) {
+            return $value >= 0 && $value <= 999999999999999 && floor($value) == $value
+                ? (string) (int) $value : false;
+        }
+        if ($key === 'local_time' && (is_int($value) || is_float($value))
+            && $value >= 0 && $value <= 235959 && floor($value) == $value) {
+            $value = (string) (int) $value;
+        }
+        if (is_string($value)) {
+            $value = trim($value, ' ');
+            if ($key === 'effective_from' && preg_match('#\A(\d{1,2})[/-](\d{1,2})[/-](\d{4})\z#D', $value, $parts)) {
+                return checkdate((int) $parts[2], (int) $parts[1], (int) $parts[3])
+                    ? sprintf('%04d-%02d-%02d', $parts[3], $parts[2], $parts[1]) : false;
+            }
+            if ($key === 'local_time' && preg_match('/\A\d{1,6}\z/D', $value)) {
+                return implode(':', str_split(str_pad($value, 6, '0', STR_PAD_LEFT), 2));
+            }
+        }
+
+        return $value;
+    }
+
     private function excelNumber(string $key, int|float $number): string|false
     {
-        if ($key === 'nominal') {
+        if (in_array($key, ['nominal', 'amount'], true)) {
             // Nominal lebih dari 15 digit signifikan harus dikirim sebagai teks.
             $decimal = json_encode($number);
             return $decimal !== false && strlen(str_replace(['-', '.'], '', $decimal)) <= 15 ? $decimal : false;

@@ -17,7 +17,7 @@ class BatchAccess
 
         abort_if($user->branch_id === null, 403);
         // Jangan membuka batch campuran atau batch lama tanpa bukti cakupan.
-        return $query->whereIn('id', DB::table('import_batch_branches')
+        return $query->whereNull('pending_branch_codes')->whereIn('id', DB::table('import_batch_branches')
             ->where('branch_id', $user->branch_id)->select('import_batch_id'))
             ->whereNotIn('id', DB::table('import_batch_branches')
                 ->where('branch_id', '<>', $user->branch_id)->select('import_batch_id'));

@@ -130,28 +130,6 @@ footer,
     align-items: center;
     gap: 10px;
 }
-.brand {
-    font-weight: 810;
-    font-size: 1.1rem;
-    letter-spacing: -0.02em;
-    color: white;
-    line-height: 1.3;
-}
-.brand span {
-    color: #92e0ff;
-    font-size: 0.74rem;
-    font-weight: 720;
-    letter-spacing: 0.16em;
-    display: block;
-}
-.brand-symbol {
-    width: 42px;
-    height: 42px;
-    padding: 5px;
-    border: 1px solid #ffffff44;
-    background: #ffffff1c;
-    border-radius: 13px;
-}
 .nav-section {
     font-size: 0.71rem;
     font-weight: 700;

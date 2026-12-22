@@ -10,6 +10,7 @@ body.guest { display: grid; place-items: center; padding: 24px; }
     border-radius: 50%; left: 23%; top: 65%; box-shadow: 0 0 0 28px #ffffff07, 0 0 0 56px #ffffff08, 0 0 0 86px #ffffff07;
 }
 .welcome::after { left: -101%; top: -98%; }
+.welcome .bsb-brand-logo { width: min(100%, 236px); margin-bottom: 0; }
 .eyebrow { letter-spacing: .17em; font-size: .78rem; font-weight: 750; }
 .welcome .eyebrow { color: #96e1ff; }
 .welcome h1 { margin-block: 11px 16px; font-size: clamp(2rem,3vw,2.78rem); letter-spacing: -.045em; }
@@ -32,6 +33,7 @@ body.guest { display: grid; place-items: center; padding: 24px; }
     body.guest { padding: 15px; }
     .login-frame { grid-template-columns: minmax(0,1fr); max-width: 470px; border-radius: 18px; }
     .welcome { padding: 21px 25px; gap: 12px; }
+    .welcome .bsb-brand-logo { width: min(100%, 200px); }
     .welcome > div:nth-child(2), .signin .icon-tile { display: none; }
     .signin { padding: 26px; }
     .signin h2 { font-size: 1.55rem; }

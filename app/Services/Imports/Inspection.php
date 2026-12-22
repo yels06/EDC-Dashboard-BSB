@@ -7,6 +7,8 @@ class Inspection
     public array $records = [];
     /** @var array<int, string> Kode ternormalisasi per ID cabang, termasuk nol di depan. */
     public array $branchCodes = [];
+    /** @var list<string> Kode kantor baru yang akan didaftarkan saat publikasi master. */
+    public array $newBranchCodes = [];
     public bool $scopeComplete = true;
     public array $issues = [];
     public int $rowCount = 0;

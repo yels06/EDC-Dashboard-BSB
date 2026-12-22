@@ -8,4 +8,10 @@ Mulai di `/impor`. Lihat [progres Arif](../../../docs/progress-arif.md) untuk fo
 4. `BatchAccess` membatasi riwayat dan tindakan. `ImportService` memeriksa ulang berkas dan data di dalam transaksi publikasi. `BatchWriter` hanya menulis hasil yang valid dalam transaksi tersebut.
 5. Penarikan dan pemulihan mengubah status dengan pemeriksaan relasi. Hanya kombinasi master dan transaksi berstatus `published` yang masuk ke rekap.
 
+Workbook sumber dapat diunggah langsung. Master membaca EDC dan MINI ATM dengan header baris pertama atau kedua. Lembar gabungan DATA MESIN EDC DAN MINI ATM adalah rekap. Transaksi membaca ON US, OFF US dan MINI ATM. Pemetaan `config/imports.php` menyimpan terminal, kantor, tanggal, nominal, amount, PCODE, RESPCODE dan status mesin yang diperlukan. Pengaturan printer XLSX diperbolehkan pada bagian arsipnya yang khusus.
+
+Publikasikan master terlebih dahulu. Kode kantor valid yang belum terdaftar diperlihatkan di pratinjau master kepada Administrator seluruh cabang yang memiliki izin pengaturan. Kantor baru, tautan batch dan penempatan mesin dibuat dalam transaksi publikasi yang sama. Nama sementara berupa Cabang diikuti kode kantor perlu disesuaikan dengan nama resmi. Kode kantor yang dikirim sebagai angka mengikuti nilai bulat pada berkas, sementara kode yang disimpan sebagai teks mempertahankan nol di depan.
+
+Pengecekan baris transaksi yang sama mencakup kolom sumber yang dinormalisasi, termasuk PCODE dan RESPCODE pada workbook sumber. Pembatasan periode antarbatch tetap berlaku sampai tersedia identitas transaksi resmi.
+
 Belum ada koneksi ODBC. Tunggu kontrak sumber, ID transaksi resmi dan kebijakan koreksi sebelum mengaktifkan pengambilan berkala.

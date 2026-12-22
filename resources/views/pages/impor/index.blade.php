@@ -13,6 +13,9 @@
             <h2>Unggah berkas</h2>
             <x-badge>CSV atau XLSX · Maks. {{ config('imports.max_kb') / 1024 }} MiB</x-badge>
         </div>
+        <div class="px-5">
+            <p class="notice"><i data-icon="Info"></i>Untuk data baru, unggah master mesin dan konfirmasi publikasi hingga berstatus Terbit. Setelah itu, unggah dan publikasikan transaksi.</p>
+        </div>
         <form class="admin-form" action="{{ route('impor.store') }}" method="post" enctype="multipart/form-data">
             @csrf
             <label>Jenis data
@@ -41,9 +44,15 @@
     </section>
 
     <section class="panel">
-        <div class="section-title"><h2>Format dan contoh data</h2><x-badge tone="lilac">Pemetaan sementara</x-badge></div>
+        <div class="section-title"><h2>Format dan contoh data</h2><x-badge tone="lilac">XLSX dan CSV</x-badge></div>
         <div class="px-5 pb-5 space-y-4">
-            <p>Untuk XLSX, buat semua lembar sesuai jenis data. Isi baris pertama setiap lembar dengan judul kolom, termasuk saat lembar tidak berisi data. Untuk CSV, pilih satu jenis mesin atau kanal. Gunakan UTF-8 dengan pemisah koma atau titik koma.</p>
+            <div class="space-y-2">
+                <h3 class="font-semibold">XLSX sumber EDC dan Mini ATM</h3>
+                <p>Lembar EDC dan MINI ATM digunakan untuk master, dengan header pada baris pertama atau kedua. Lembar gabungan DATA MESIN EDC DAN MINI ATM dilewati agar mesin tidak dihitung dua kali.</p>
+                <p class="muted">Master menggunakan kolom KANTOR, TGL_AKTIF, ID_EDC, STS dan MERCHANT. Transaksi dari lembar ON US, OFF US dan MINI ATM menggunakan LOCAL_DATE, LOCAL_TIME, VXEDCC, VXBRCH, NOMINAL, AMOUNT, PCODE dan RESPCODE. Kolom lainnya pada format sumber tidak dimasukkan ke rekap.</p>
+                <p class="muted">Administrator seluruh cabang dengan izin pengaturan dapat mendaftarkan kode kantor baru saat publikasi master. Nama awal mengikuti kode kantor dan dapat disesuaikan melalui Pengaturan Cabang.</p>
+            </div>
+            <p>Format baku di bawah tetap dapat digunakan untuk XLSX dengan header pada baris pertama setiap lembar. Untuk CSV, pilih satu jenis mesin atau kanal dan gunakan UTF-8 dengan pemisah koma atau titik koma.</p>
             @php
                 $examples = [
                     'master' => ['Master mesin', 'EDC', '0007,A,Toko Contoh,2026-12-20,'],
