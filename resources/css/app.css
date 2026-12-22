@@ -109,7 +109,37 @@ tbody tr:hover { background: #f5faff; }
 .tag.lilac { background: #eeeaff; color: #6147b5; }
 .tag.green { background: #dcf8ec; color: #02664c; }
 .tag.coral { background: #ffede6; color: #aa3f21; }
-.panel > nav { padding: 1rem; }
+.panel > nav[role="navigation"] { padding: 14px 22px; border-top: 1px solid #edf2f8; background: #fcfdff; }
+.panel > nav[role="navigation"] p { color: var(--sub); font-size: .85rem; }
+.panel > nav[role="navigation"] p span { color: #365677; font-weight: 620; }
+.panel > nav[role="navigation"] .shadow-sm { box-shadow: none; gap: 5px; align-items: center; }
+.panel > nav[role="navigation"] a,
+.panel > nav[role="navigation"] [aria-current="page"] > span,
+.panel > nav[role="navigation"] [aria-disabled="true"] > span,
+.panel > nav[role="navigation"] .sm\:hidden > span {
+    background: white;
+    border: 1px solid #dce8f5;
+    border-radius: 9px;
+    color: #415a77;
+    margin-left: 0;
+    font-size: .85rem;
+    font-weight: 560;
+    min-width: 34px;
+    height: 34px;
+    padding: 0 10px;
+    justify-content: center;
+    box-shadow: none;
+}
+.panel > nav[role="navigation"] a:hover { background: #f0f7ff; border-color: #b8d7f4; color: #0a529b; }
+.panel > nav[role="navigation"] a:focus-visible { outline: 2px solid #7fc2f5; outline-offset: 2px; box-shadow: none; }
+.panel > nav[role="navigation"] [aria-current="page"] > span { background: #e4f2ff; border-color: #b4d8f6; color: #006cc5; font-weight: 680; }
+.panel > nav[role="navigation"] [aria-disabled="true"] > span,
+.panel > nav[role="navigation"] .sm\:hidden > span { background: #f6f9fd; border-color: #e6eef7; color: #9db1c7; }
+.panel > nav[role="navigation"] [aria-disabled="true"] > span:not(:has(svg)) { background: transparent; border-color: transparent; min-width: 24px; color: #7e95ae; }
+.panel > nav[role="navigation"] svg { width: 16px; height: 16px; }
+@media (max-width: 720px) {
+    .panel > nav[role="navigation"] { padding: 12px 15px; }
+}
 .empty, td.empty { padding: 50px 15px; font-weight: 520; text-align: center; color: var(--sub); }
 .placeholder { padding: 62px 24px; text-align: center; }
 .placeholder p { margin: 12px auto 0; max-width: 44ch; color: var(--sub); }
