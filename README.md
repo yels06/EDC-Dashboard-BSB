@@ -2,6 +2,16 @@
 
 Fondasi Laravel untuk tim KP. Gunakan salinan lokal dan data sintetis. Dokumen ini mengikuti Checklist GitHub EDC v2, terutama S01, S02, D01–D03, AD02, AR01–AR03, dan keputusan K01.
 
+## Pembagian tugas tim
+
+| Anggota | Tanggung jawab utama | Hasil yang diserahkan ke tim |
+|---|---|---|
+| **Arif** | Akun, hak akses, database dan impor | Skema tabel, aturan akses cabang dan data impor yang sudah lolos validasi |
+| **Soni** | Tampilan bersama, dashboard, laporan dan integrasi | Komponen antarmuka, grafik, rekap, ekspor, cetak dan versi aplikasi hasil integrasi |
+| **Adiel** | Pengolahan data, transaksi, status EDC, merchant dan QRIS | Kueri bersama, statistik, halaman monitoring, CSV detail dan data uji |
+
+Setiap anggota mengerjakan tampilan, logika, pengujian dan dokumentasi modulnya. Bagian 3 juga mencakup fitur yang masih direncanakan.
+
 ## 1. Pilih cara menjalankan proyek
 
 Ekstrak ZIP. Buka folder `bsb-echannel` di VS Code dan pilih **Terminal → New Terminal**. Pastikan `artisan`, `setup.php`, `composer.json` dan `package.json` terlihat di folder aktif. Proyek sudah dibuat, jadi jangan menjalankan `composer create-project` di dalamnya.
@@ -90,40 +100,43 @@ Lihat [peta seluruh file](docs/struktur-folder.md) untuk nama dan letak file. Fo
 |---|---|
 | `bootstrap/app.php`, `bootstrap/providers.php` | Konfigurasi awal aplikasi dan provider. Soni |
 | `routes/web.php`, `routes/console.php` | Rute web, pemeriksaan izin dan perintah akun lokal. Soni dan Arif |
-| `config/menu.php` | Tujuh menu, ikon, urutan, serta izin per halaman. Dea dan Arif |
+| `config/menu.php` | Tujuh menu, ikon, urutan, serta izin per halaman. Soni dan Arif |
 | `config/access.php` | Pemetaan awal role ke izin. Arif |
 | `app/Models/User.php` | Akun, role dan halaman awal. Arif |
 | `app/Http/Controllers/Auth/`, `app/Http/Middleware/` | Login, logout dan penonaktifan sesi. Arif |
-| `app/Http/Requests/PeriodRequest.php` | Validasi tanggal, cabang, kanal dan pencarian. Adiell |
-| `app/Http/Controllers/MonitoringController.php` | Meneruskan filter dan hasil kueri ke view fitur. Adiell dan Soni |
-| `app/Services/Monitoring/MonitoringData.php` | Kueri terpusat, cabang, aktivitas mesin dan agregasi. Adiell |
-| `app/Services/Reports/`, `app/Http/Controllers/ReportController.php` | Rekap harian, CSV, XLSX dan cetak. Soni, Adiell dan Dea |
-| `app/Services/Imports/` | Catatan kontrak pengimpor untuk Carlos. Belum terhubung ke unggahan |
-| `database/migrations/` | Skema akses milik Arif dan skema operasional milik Carlos |
-| `database/seeders/` | RoleSeeder untuk Arif dan DemoSeeder untuk data uji Adiell |
-| `resources/views/layouts/` | app.blade.php untuk halaman internal dan auth.blade.php untuk login. Dea |
-| `resources/views/components/` | sidebar, topbar, brand, period-filter, stats, stat-card, badge dan tabel. Dea |
+| `app/Http/Requests/PeriodRequest.php` | Validasi tanggal, cabang, kanal dan pencarian. Adiel |
+| `app/Http/Controllers/MonitoringController.php` | Meneruskan filter dan hasil kueri ke view fitur. Adiel mengelola filter dan data. Soni mengintegrasikan dashboard dan laporan |
+| `app/Services/Monitoring/MonitoringData.php` | Kueri terpusat, cabang, aktivitas mesin dan agregasi. Adiel |
+| `app/Services/Reports/`, `app/Http/Controllers/ReportController.php` | Rekap harian, CSV, XLSX dan cetak. Soni mengelola laporan dan cetak. Adiel menyediakan kueri dan CSV detail |
+| `app/Services/Imports/` | Arif mengembangkan pengimpor sesuai kontrak data. Unggahan belum terhubung |
+| `database/migrations/` | Skema akses dan operasional. Arif menyepakati relasi data dengan Adiel |
+| `database/seeders/` | RoleSeeder untuk Arif dan DemoSeeder untuk data uji Adiel |
+| `resources/views/layouts/` | app.blade.php untuk halaman internal dan auth.blade.php untuk login. Soni |
+| `resources/views/components/` | sidebar, topbar, brand, period-filter, stats, stat-card, badge dan tabel. Soni |
 | `resources/views/pages/` | Satu subfolder untuk setiap fitur. Lihat pembagian di bawah |
-| `resources/css/app.css` | Gaya global, navigasi dan komponen bersama. Dea |
+| `resources/css/app.css` | Gaya global, navigasi dan komponen bersama. Soni |
 | `resources/css/pages/`, `resources/js/pages/` | CSS dan JS khusus halaman. Pemilik modul masing-masing |
-| `resources/js/app.js`, `vite.config.js` | Ikon, menu kecil, interaksi umum dan Vite. Dea dan Soni |
-| `storage/app/private/` | Lokasi privat untuk pengembangan impor setelah ada persetujuan. Carlos |
+| `resources/js/app.js`, `vite.config.js` | Ikon, menu kecil, interaksi umum dan Vite. Soni |
+| `storage/app/private/` | Lokasi privat untuk pengembangan impor setelah ada persetujuan. Arif |
 | `tests/Feature/` | RoleTest dan MonitoringTest. Semua anggota menambah tes untuk fiturnya |
 | `public/` | Pintu masuk web dan hasil build. Arahkan web server hanya ke folder ini |
 
 Konfigurasi standar lainnya mengikuti bawaan Laravel. Koneksi memakai nilai dari .env. Akun menggunakan Eloquent serta Spatie Laravel Permission. Kueri rekap menggunakan Laravel Query Builder. Tampilan memakai Blade, Tailwind CSS 4, JavaScript, Lucide dan Chart.js melalui Vite.
 
-### Pembagian halaman dalam resources/views/pages
+### Pembagian halaman dalam `resources/views/pages/`
 
-| Pemilik | Subfolder | Fokus berikutnya |
+| Pemilik | Lokasi | Pekerjaan berikutnya |
 |---|---|---|
-| Carlos | `impor/` | C02–C08, pembaca XLSX dan CSV, validasi, konfirmasi dan pemulihan batch |
-| Dea | `merchant/`, `qris/` dan `laporan/cetak.blade.php` | D04–D08, konsistensi tampilan, sumber QRIS dan uji cetak |
-| Adiell | `transaksi/` dan `status-edc/` | AD03–AD08, aktivitas mesin, filter dan ekspor CSV detail |
-| Arif | `auth/` dan `pengaturan/` | AR04–AR08, perubahan pengguna, cabang, izin dan log |
-| Soni | `dashboard/` dan `laporan/` | S03–S08, dashboard, integrasi, laporan lanjutan dan XLSX |
+| Arif | `auth/`, `pengaturan/` | AR04–AR08 · Kelola akun, cabang, izin dan log aktivitas. Uji penonaktifan sesi dan akses langsung lewat URL. |
+| Arif | `impor/` | C02–C08 · Baca XLSX dan CSV, validasi kolom, periksa duplikasi, tampilkan pratinjau, konfirmasi, riwayat dan pemulihan batch. |
+| Soni | `dashboard/`, `laporan/` | S03–S08 · Sajikan statistik dan grafik, integrasikan data, lalu buat laporan lanjutan dan ekspor rekap CSV/XLSX. |
+| Soni | `laporan/cetak.blade.php` | D04–D08 · Jaga konsistensi tampilan bersama dan uji hasil cetak dengan filter yang sama seperti halaman laporan. |
+| Adiel | `transaksi/`, `status-edc/` | AD03–AD08 · Terapkan filter, pencarian, perhitungan nominal, riwayat aktivitas mesin dan ekspor CSV detail. |
+| Adiel | `merchant/`, `qris/` | D04–D08 · Tampilkan daftar dan detail merchant, relasi mesin serta statistik transaksi. Konfirmasi sumber QRIS dan identitas merchant sebelum integrasi. |
 
-Setiap halaman memakai `index.blade.php` kecuali login dan tampilan cetak. Komponen bersama dipanggil dari layout lewat `<x-sidebar />` dan `<x-topbar />`. Koordinasikan perubahan CSS global dengan Dea. Simpan gaya satu halaman di `resources/css/pages/nama-fitur.css` lalu impor dari `app.css`. Jangan menyalin seluruh template untuk tiap role.
+Kode tugas mengikuti checklist awal. Soni dan Adiel berbagi tugas D04–D08 sesuai cakupan pada tabel.
+
+Setiap halaman memakai `index.blade.php` kecuali login dan tampilan cetak. Komponen bersama dipanggil dari layout lewat `<x-sidebar />` dan `<x-topbar />`. Koordinasikan perubahan CSS global dengan Soni. Simpan gaya satu halaman di `resources/css/pages/nama-fitur.css` lalu impor dari `app.css`. Jangan menyalin seluruh template untuk tiap role.
 
 ### Alur satu permintaan
 
@@ -162,7 +175,24 @@ Tanggal awal dan akhir bersifat inklusif. Periode awal 18–19 Desember 2026 men
 
 ## 6. Kerja kelompok
 
-Soni menyiapkan repositori privat dan branch develop. Anggota membuat branch fitur dari develop, misalnya `feat/AD03-monitoring-transaksi`. Sertakan ID tugas, cara menguji, hasil yang diharapkan dan bukti dengan data sintetis di pull request. Minta peninjau mencoba ulang sebelum digabung.
+### Koordinasi antarmodul
+
+1. **Arif dan Adiel** menyepakati struktur tabel, kunci relasi dan contoh data uji. Arif mengelola migrasi. Adiel menyesuaikan kueri dan `DemoSeeder`.
+2. **Adiel dan Soni** menyepakati nama kolom, filter dan hasil perhitungan. Dashboard, laporan, ekspor dan cetak memakai kueri yang sama untuk metrik yang sama.
+3. **Soni dan Arif** menyelaraskan menu, rute dan izin. Arif memeriksa pembatasan di server. Soni memeriksa menu yang tampil untuk setiap role.
+4. **Seluruh anggota** menjalankan pengujian modul masing-masing. Soni mengoordinasikan pengujian integrasi menggunakan checklist di bagian 5.
+
+### Alur GitHub
+
+Soni menyiapkan repositori privat dan branch `develop`. Buat branch fitur dari `develop` sesuai pekerjaan.
+
+| Anggota | Contoh branch |
+|---|---|
+| Arif | `feature/auth-settings`, `feature/database-import` |
+| Soni | `feature/ui-components`, `feature/dashboard-reports` |
+| Adiel | `feature/monitoring-edc`, `feature/merchant-qris` |
+
+Ajukan pull request ke `develop`. Sertakan ID tugas, cara menguji, hasil yang diharapkan dan bukti dengan data sintetis. Minta anggota lain mencoba ulang sebelum Soni menggabungkan perubahan. Gunakan `main` untuk versi stabil yang sudah diuji bersama.
 
 Simpan hanya kode, migrasi, contoh konfigurasi dan data sintetis di Git. Jangan sertakan .env, kata sandi, file bank, HTML lama yang masih memuat data bank, hasil ekspor, dump SQL atau kredensial. Versi ini disiapkan untuk demo lokal. Integrasi file asli, pengaturan akun yang dapat disunting, log lengkap, retensi, pencadangan dan deployment menunggu pengembangan serta keputusan K01–K06.
 
