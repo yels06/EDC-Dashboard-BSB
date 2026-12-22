@@ -6,7 +6,27 @@
 @endsection
 @section('content')
     <x-period-filter :filter="$filter" :branches="$branches"/>
+    @if (($summary['zeroNominal'] ?? 0) > 0 || ($summary['pairedRows'] ?? 0) > 0)
+        <div class="notice" role="status">
+            <i data-icon="Info"></i>
+            <span>
+                Catatan data (menunggu K03):
+                @if (($summary['zeroNominal'] ?? 0) > 0)
+                    <strong>{{ $summary['zeroNominal'] }} baris</strong> bernominal Rp0.
+                @endif
+                @if (($summary['pairedRows'] ?? 0) > 0)
+                    <strong>{{ $summary['pairedRows'] }} baris MINI ATM</strong> berpotensi berpasangan (terminal, waktu, dan nominal sama).
+                @endif
+            </span>
+        </div>
+    @endif
     <x-stats :summary="$summary"/>
+    @if (isset($summary['machineTypes']) && $summary['machineTypes']->isNotEmpty())
+        <p class="footnote" style="margin-top:-8px;">
+            Populasi mesin:
+            {{ $summary['machineTypes']->map(fn ($count, $type) => $type.' ('.$count.')')->implode(' · ') }}
+        </p>
+    @endif
     <div class="charts">
         <section class="panel">
             <div class="section-title"><h2>Nominal per hari</h2><span class="muted">Rupiah</span></div>

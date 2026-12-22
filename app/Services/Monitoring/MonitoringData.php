@@ -58,7 +58,7 @@ class MonitoringData
     public function transactions(User $user, array $filter): Builder
     {
         return $this->rows($user, $filter)
-            ->select('t.*', 'm.terminal_code', 'm.type', 's.merchant_name', 'b.name as branch')
+            ->select('t.*', 'm.terminal_code', 'm.type', 's.merchant_name', 'b.code as branch_code', 'b.name as branch')
             ->orderByDesc('t.local_date')->orderByDesc('t.local_time')->orderByDesc('t.id');
     }
 
@@ -74,14 +74,51 @@ class MonitoringData
                 ->on('last_snapshot.machine_id', '=', 's.machine_id')
                 ->on('last_snapshot.since', '=', 's.effective_from'))
             ->leftJoinSub($counts, 'activity', 's.machine_id', '=', 'activity.machine_id')
-            ->select('m.terminal_code', 'm.type', 's.merchant_name', 'b.name as branch')
+            ->select('m.terminal_code', 'm.type', 's.merchant_name', 'b.code as branch_code', 'b.name as branch')
             ->selectRaw('COALESCE(activity.qty, 0) as qty, COALESCE(activity.total, 0) as total')
             ->orderBy('m.terminal_code');
+    }
+
+    public function branchSummary(User $user, array $filter): Collection
+    {
+        // Satu mesin dihitung pada setiap cabang tempat mesin terdaftar selama periode.
+        // Nilai transaksi tetap mengikuti snapshot pada transaksi, bukan cabang terakhir.
+        $population = $this->scope($user, $filter)
+            ->selectRaw('b.code as branch_code, b.name as branch, COUNT(DISTINCT s.machine_id) as population')
+            ->groupBy('b.code', 'b.name')
+            ->orderBy('b.code')
+            ->get()
+            ->keyBy('branch_code');
+
+        $activity = $this->rows($user, $filter)
+            ->selectRaw('b.code as branch_code, COUNT(*) as qty, SUM(t.nominal) as total, COUNT(DISTINCT s.machine_id) as active')
+            ->groupBy('b.code')
+            ->get()
+            ->keyBy('branch_code');
+
+        return $population->map(function ($row) use ($activity) {
+            $stat = $activity->get($row->branch_code);
+            $active = (int) ($stat->active ?? 0);
+            $pop = (int) $row->population;
+
+            return (object) [
+                'branch_code' => $row->branch_code,
+                'branch' => $row->branch,
+                'population' => $pop,
+                'active' => $active,
+                'inactive' => $pop - $active,
+                'qty' => (int) ($stat->qty ?? 0),
+                'total' => $stat->total ?? 0,
+            ];
+        })->values();
     }
 
     public function summary(User $user, array $filter): array
     {
         $population = $this->scope($user, $filter)->distinct()->count('s.machine_id');
+        $machineTypes = $this->scope($user, $filter)
+            ->selectRaw('m.type, COUNT(DISTINCT s.machine_id) as total')
+            ->groupBy('m.type')->orderBy('m.type')->pluck('total', 'type');
         $rows = $this->rows($user, $filter);
         $totals = (clone $rows)->selectRaw('COUNT(*) as qty, SUM(t.nominal) as total,
             COUNT(DISTINCT s.machine_id) as active, MAX(batch.imported_at) as last_import')->first();
@@ -89,12 +126,24 @@ class MonitoringData
             ->groupBy('t.local_date')->orderBy('t.local_date')->get();
         $byChannel = (clone $rows)->selectRaw('t.channel, COUNT(*) as qty, SUM(t.nominal) as total')
             ->groupBy('t.channel')->orderBy('t.channel')->get()->keyBy('channel');
+        $zeroNominal = (clone $rows)->where('t.nominal', 0)->count();
+        $pairedRows = (int) (clone $rows)
+            ->where('t.channel', 'MINI ATM')
+            ->where('t.nominal', '>', 0)
+            ->selectRaw('s.machine_id, t.local_date, t.local_time, t.nominal, COUNT(*) as pair_count')
+            ->groupBy('s.machine_id', 't.local_date', 't.local_time', 't.nominal')
+            ->havingRaw('COUNT(*) > 1')
+            ->get()
+            ->sum('pair_count');
 
         return [
             'population' => $population, 'active' => (int) $totals->active,
             'inactive' => $population - $totals->active, 'qty' => (int) $totals->qty,
             'total' => $totals->total ?? 0, 'lastImport' => $totals->last_import,
             'daily' => $daily, 'byChannel' => $byChannel,
+            'machineTypes' => $machineTypes,
+            'zeroNominal' => $zeroNominal,
+            'pairedRows' => $pairedRows,
         ];
     }
 }
