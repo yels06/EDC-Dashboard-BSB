@@ -20,7 +20,7 @@ export function installNavigationFeedback(closeMenu) {
             document.body.classList.add('page-pending');
             main.setAttribute('aria-busy', 'true');
             status.textContent = message;
-        }, 160);
+        }, 250);
 
         // Pulihkan tampilan jika navigasi dibatalkan tanpa memuat dokumen baru.
         expiry = window.setTimeout(clear, 15000);
@@ -46,6 +46,7 @@ export function installNavigationFeedback(closeMenu) {
         }
     });
 
+    window.addEventListener('pageswap', clear);
     window.addEventListener('pagehide', clear);
     window.addEventListener('pageshow', event => { if (event.persisted) clear(); });
     window.addEventListener('keydown', event => { if (event.key === 'Escape') clear(); });

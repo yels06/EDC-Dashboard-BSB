@@ -5,6 +5,11 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     <title>@yield('title') · {{ config('app.name') }}</title>
+    <style media="(prefers-reduced-motion: no-preference)">
+        @view-transition {
+            navigation: auto;
+        }
+    </style>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="workspace">

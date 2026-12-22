@@ -67,13 +67,19 @@
     to { background-position: -90% 0; }
 }
 
-/* Terapkan efek masuk pada konten baru saja. Tidak ada snapshot halaman sebelumnya. */
-@media (prefers-reduced-motion: no-preference) {
-    .workspace #main { animation: edc-enter 160ms cubic-bezier(.22,.7,.3,1); }
+/* Jaga lebar layout saat berpindah antara halaman pendek dan panjang. */
+:root:has(body.workspace) {
+    scrollbar-gutter: stable;
 }
-@keyframes edc-enter {
-    from { opacity: .76; transform: translateY(3px); }
-    to { opacity: 1; transform: translateY(0); }
+
+@media (prefers-reduced-motion: no-preference) {
+    /* Cross-fade antardokumen, termasuk sidebar yang ukurannya tetap. */
+    ::view-transition-group(root),
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+        animation-duration: 180ms;
+        animation-timing-function: ease-out;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
