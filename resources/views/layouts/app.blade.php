@@ -7,6 +7,8 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="workspace">
+    <div class="page-progress" aria-hidden="true"></div>
+    <div id="page-status" role="status" aria-live="polite" aria-atomic="true"></div>
     <a class="skip" href="#main">Langsung ke isi</a>
     <div class="backdrop" data-close-menu hidden></div>
     <x-sidebar />

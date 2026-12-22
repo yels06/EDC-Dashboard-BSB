@@ -1,0 +1,78 @@
+// Navigasi tetap ditangani browser dan Laravel. Tidak ada fetch kedua atau jeda paksa.
+export function installNavigationFeedback(closeMenu) {
+    const main = document.querySelector('.workspace #main');
+    const status = document.querySelector('#page-status');
+    if (!main || !status) return;
+
+    let delay, expiry;
+    function clear() {
+        window.clearTimeout(delay);
+        window.clearTimeout(expiry);
+        document.body.classList.remove('page-pending');
+        main.removeAttribute('aria-busy');
+        status.textContent = '';
+    }
+
+    function start(message) {
+        clear();
+        if (document.body.classList.contains('menu-open')) closeMenu(false);
+        delay = window.setTimeout(() => {
+            document.body.classList.add('page-pending');
+            main.setAttribute('aria-busy', 'true');
+            status.textContent = message;
+        }, 160);
+
+        // Pulihkan tampilan jika navigasi dibatalkan tanpa memuat dokumen baru.
+        expiry = window.setTimeout(clear, 15000);
+    }
+
+    const internalLinks = '#sidebar nav a, .topbar a, #main a.link, #main .filter a, #main nav a';
+    window.addEventListener('click', event => {
+        if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey ||
+            event.shiftKey || event.altKey) return;
+
+        const link = event.target.closest?.(internalLinks);
+        if (!link || !link.href || link.hasAttribute('download') || link.hasAttribute('data-no-loading') ||
+            (link.target && link.target !== '_self') || link.origin !== location.origin || link.hash ||
+            link.getAttribute('href').startsWith('#')) return;
+
+        const page = link.closest('#sidebar nav') ? link.textContent.trim() : 'halaman';
+        start('Memuat ' + page + '…');
+    });
+
+    window.addEventListener('submit', event => {
+        if (!event.defaultPrevented && event.target.matches('#main form.filter[method="get"]')) {
+            start('Memperbarui hasil…');
+        }
+    });
+
+    window.addEventListener('pagehide', clear);
+    window.addEventListener('pageshow', event => { if (event.persisted) clear(); });
+    window.addEventListener('keydown', event => { if (event.key === 'Escape') clear(); });
+    window.navigation?.addEventListener('navigateerror', clear);
+}
+
+export async function loadDashboard() {
+    const charts = document.querySelector('.charts');
+    if (!charts || !charts.querySelector('#channels')) return;
+    const timer = window.setTimeout(() => {
+        charts.classList.add('charts-pending');
+        charts.setAttribute('aria-busy', 'true');
+    }, 180);
+
+    try {
+        await import('./pages/dashboard.js');
+    } catch (error) {
+        // Angka ringkasan dan tabel dari Blade tetap tersedia ketika modul grafik gagal.
+        const note = document.createElement('p');
+        note.setAttribute('role', 'status');
+        note.className = 'notice';
+        note.textContent = 'Grafik gagal dimuat. Ringkasan tetap tersedia. Muat ulang untuk mencoba lagi.';
+        charts.replaceWith(note);
+        console.error('Gagal memuat grafik dashboard', error);
+    } finally {
+        window.clearTimeout(timer);
+        charts.classList.remove('charts-pending');
+        charts.removeAttribute('aria-busy');
+    }
+}

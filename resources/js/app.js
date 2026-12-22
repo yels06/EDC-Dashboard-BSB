@@ -1,3 +1,4 @@
+import { installNavigationFeedback, loadDashboard } from './navigation.js';
 import {
     createIcons, House, ArrowRightLeft, QrCode, MonitorCheck, Store, FileChartColumn,
     Settings, CloudUpload, Database, FileDown, LogOut, ShieldCheck, PanelLeftOpen,
@@ -48,4 +49,5 @@ document.querySelector('#reveal')?.addEventListener('click', e => {
 });
 document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
 
-if (document.querySelector('#channels')) import('./pages/dashboard.js');
+installNavigationFeedback(restoreFocus => setMenu(false, restoreFocus));
+loadDashboard();

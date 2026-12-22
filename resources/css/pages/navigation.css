@@ -1,0 +1,88 @@
+/* Indikator di luar tata letak, sehingga kartu dan filter tetap di posisi semula. */
+.page-progress {
+    display: none;
+    position: fixed;
+    inset: 0 0 auto 0;
+    z-index: 80;
+    height: 3px;
+    overflow: hidden;
+    pointer-events: none;
+    background: #b4e2fc;
+}
+.page-pending .page-progress { display: block; }
+.page-progress::before {
+    content: "";
+    display: block;
+    width: 42%;
+    height: 100%;
+    background: linear-gradient(90deg, #0283e6, #1059bd, #01b7c5);
+    animation: edc-progress 1.15s ease-in-out infinite;
+}
+#page-status:not(:empty) {
+    position: fixed;
+    z-index: 79;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 7px 14px;
+    border-radius: 20px;
+    background: #073e7b;
+    box-shadow: 0 3px 14px #06345920;
+    color: white;
+    font-size: .86rem;
+    font-weight: 600;
+    pointer-events: none;
+    white-space: nowrap;
+    animation: edc-caption .15s .32s both;
+}
+@keyframes edc-progress {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(240%); }
+}
+@keyframes edc-caption {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+/* Area rangka grafik memakai tinggi panel yang sama dengan canvas akhir. */
+.charts-pending .plot::before, .charts-pending .channel-ring::before {
+    content: "";
+    position: absolute;
+    background: linear-gradient(110deg, #deecfa 25%, #f4f9ff 48%, #deecfa 72%);
+    background-size: 230% 100%;
+    animation: edc-skeleton 1.5s linear infinite;
+}
+.charts-pending .plot::before {
+    inset: 10px 28px 24px;
+    border-radius: 9px;
+    background-color: #eef5fc;
+}
+.charts-pending .channel-ring::before {
+    inset: 0;
+    border-radius: 50%;
+    mask: radial-gradient(closest-side, transparent 74%, black 76%);
+}
+@keyframes edc-skeleton {
+    from { background-position: 105% 0; }
+    to { background-position: -90% 0; }
+}
+
+/* Terapkan efek masuk pada konten baru saja. Tidak ada snapshot halaman sebelumnya. */
+@media (prefers-reduced-motion: no-preference) {
+    .workspace #main { animation: edc-enter 160ms cubic-bezier(.22,.7,.3,1); }
+}
+@keyframes edc-enter {
+    from { opacity: .76; transform: translateY(3px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .page-progress::before, #page-status:not(:empty),
+    .charts-pending .plot::before, .charts-pending .channel-ring::before {
+        animation: none;
+    }
+    .page-progress::before { width: 100%; }
+}
+@media print {
+    .page-progress, #page-status { display: none !important; }
+}
