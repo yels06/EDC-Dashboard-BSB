@@ -154,3 +154,27 @@ footer span { margin-inline: 4px; }
     .filter { grid-template-columns: minmax(0,1fr); }
     .identity .avatar { display: none; }
 }
+
+/* Laporan dan interaksi komponen bersama. */
+.report-sections { display: flex; flex-wrap: wrap; gap: 8px; }
+.report-sections a { display: inline-flex; align-items: center; min-height: 40px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 10px; background: white; color: var(--blue); font-weight: 630; font-size: .88rem; }
+.report-sections a:hover { background: #eef7ff; }
+.report-section { scroll-margin-top: 18px; }
+.report-note { padding: 12px 21px; color: var(--sub); font-size: .83rem; border-top: 1px solid var(--line); }
+.section-title .actions { justify-content: flex-end; }
+.button:active { transform: translateY(1px); }
+.notice { align-items: flex-start; }
+.notice svg { margin-top: 2px; }
+@media (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
+    #sidebar { transition: transform .2s ease, visibility .2s; }
+}
+@media (max-width: 720px) {
+    .section-title .actions { justify-content: flex-start; }
+    .report-note { padding: 12px 15px; }
+    .heading > .actions { width: 100%; }
+    .heading > .actions .button { flex: 1 1 auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+    button, a, input, select { transition: none; }
+    .button:active { transform: none; }
+}

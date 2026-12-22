@@ -4,8 +4,8 @@
 @section('actions')
     <div class="actions">
         @can('reports.export')
-            <a class="button" href="{{ route('laporan.ekspor', ['format' => 'csv'] + $filter) }}"><i data-icon="FileDown"></i>CSV</a>
-            <a class="button" href="{{ route('laporan.ekspor', ['format' => 'xlsx'] + $filter) }}"><i data-icon="FileDown"></i>XLSX</a>
+            <a class="button" data-no-loading href="{{ route('laporan.ekspor', ['format' => 'csv'] + $filter) }}"><i data-icon="FileDown"></i>CSV</a>
+            <a class="button" data-no-loading href="{{ route('laporan.ekspor', ['format' => 'xlsx'] + $filter) }}"><i data-icon="FileDown"></i>XLSX</a>
         @endcan
         @can('reports.print')
             <a class="button primary" href="{{ route('laporan.cetak', $filter) }}"><i data-icon="Printer"></i>Cetak</a>
@@ -14,6 +14,12 @@
 @endsection
 @section('content')
     <x-period-filter :filter="$filter" :branches="$branches"/>
+    <x-stats :summary="$summary"/>
+    <nav class="report-sections" aria-label="Bagian laporan">
+        <a href="#rekap-harian">Rekap harian</a>
+        <a href="#rekap-cabang">Rekap cabang</a>
+        <a href="#rekap-mesin">Rekap mesin</a>
+    </nav>
     @if (($summary['zeroNominal'] ?? 0) > 0 || ($summary['pairedRows'] ?? 0) > 0)
         <div class="notice" role="status">
             <i data-icon="Info"></i>
@@ -29,7 +35,7 @@
             </span>
         </div>
     @endif
-    <section class="panel">
+    <section id="rekap-harian" class="panel report-section">
         <div class="section-title">
             <h2>Rekap harian</h2>
             <div class="actions">
@@ -38,26 +44,26 @@
         </div>
         <x-daily-table :summary="$summary"/>
     </section>
-    <section class="panel">
+    <section id="rekap-cabang" class="panel report-section">
         <div class="section-title">
             <h2>Rekap per cabang</h2>
             <div class="actions">
                 <x-badge>{{ $branchSummary->count() }} cabang</x-badge>
                 @can('reports.export')
-                    <a class="link" href="{{ route('laporan.ekspor', ['format' => 'csv', 'type' => 'cabang'] + $filter) }}">CSV cabang</a>
+                    <a class="link" data-no-loading href="{{ route('laporan.ekspor', ['format' => 'csv', 'type' => 'cabang'] + $filter) }}">CSV cabang</a>
                 @endcan
             </div>
         </div>
         <x-branch-table :rows="$branchSummary" :summary="$summary"/>
     </section>
-    <section class="panel">
+    <section id="rekap-mesin" class="panel report-section">
         <div class="section-title">
             <h2>Rekap per mesin</h2>
             <div class="actions">
                 <x-badge>{{ $machineSummary->count() }} mesin</x-badge>
                 @can('reports.export')
-                    <a class="link" href="{{ route('laporan.ekspor', ['format' => 'csv', 'type' => 'mesin'] + $filter) }}">CSV mesin</a>
-                    <a class="link" href="{{ route('laporan.ekspor', ['format' => 'csv', 'type' => 'detail'] + $filter) }}">CSV detail</a>
+                    <a class="link" data-no-loading href="{{ route('laporan.ekspor', ['format' => 'csv', 'type' => 'mesin'] + $filter) }}">CSV mesin</a>
+                    <a class="link" data-no-loading href="{{ route('laporan.ekspor', ['format' => 'csv', 'type' => 'detail'] + $filter) }}">CSV detail</a>
                 @endcan
             </div>
         </div>

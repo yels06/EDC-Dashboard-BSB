@@ -57,7 +57,7 @@ class MonitoringData
     public function transactions(User $user, array $filter): Builder
     {
         return $this->rows($user, $filter)
-            ->select('t.*', 'm.terminal_code', 'm.type', 's.merchant_name', 'b.name as branch')
+            ->select('t.*', 'm.terminal_code', 'm.type', 's.merchant_name', 'b.code as branch_code', 'b.name as branch')
             ->orderByDesc('t.local_date')->orderByDesc('t.local_time')->orderByDesc('t.id');
     }
 
@@ -80,13 +80,9 @@ class MonitoringData
 
     public function branchSummary(User $user, array $filter): Collection
     {
-        $latest = $this->scope($user, $filter)
-            ->selectRaw('s.machine_id, MAX(s.effective_from) as since')->groupBy('s.machine_id');
-
+        // Satu mesin dihitung pada setiap cabang tempat mesin terdaftar selama periode.
+        // Nilai transaksi tetap mengikuti snapshot pada transaksi, bukan cabang terakhir.
         $population = $this->scope($user, $filter)
-            ->joinSub($latest, 'last_snapshot', fn ($j) => $j
-                ->on('last_snapshot.machine_id', '=', 's.machine_id')
-                ->on('last_snapshot.since', '=', 's.effective_from'))
             ->selectRaw('b.code as branch_code, b.name as branch, COUNT(DISTINCT s.machine_id) as population')
             ->groupBy('b.code', 'b.name')
             ->orderBy('b.code')

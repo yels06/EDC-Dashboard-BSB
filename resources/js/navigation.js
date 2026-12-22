@@ -26,7 +26,7 @@ export function installNavigationFeedback(closeMenu) {
         expiry = window.setTimeout(clear, 15000);
     }
 
-    const internalLinks = '#sidebar nav a, .topbar a, #main a.link, #main .filter a, #main nav a';
+    const internalLinks = '#sidebar nav a, .topbar a, #main a.link, #main a.button, #main nav a';
     window.addEventListener('click', event => {
         if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey ||
             event.shiftKey || event.altKey) return;
@@ -34,7 +34,7 @@ export function installNavigationFeedback(closeMenu) {
         const link = event.target.closest?.(internalLinks);
         if (!link || !link.href || link.hasAttribute('download') || link.hasAttribute('data-no-loading') ||
             (link.target && link.target !== '_self') || link.origin !== location.origin || link.hash ||
-            link.getAttribute('href').startsWith('#')) return;
+            link.getAttribute('href').startsWith('#') || link.href === location.href) return;
 
         const page = link.closest('#sidebar nav') ? link.textContent.trim() : 'halaman';
         start('Memuat ' + page + '…');

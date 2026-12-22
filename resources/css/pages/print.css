@@ -10,9 +10,11 @@ body.print-view { background: white; }
     body.print-view { min-height: 0; height: auto; }
     body.print-view main { max-width: none; padding: 0; }
     .print-view .actions { display: none; }
-    .print-view .print-section { break-inside: avoid-page; margin-top: 18pt; }
+    .print-view .print-section { margin-top: 18pt; }
+    .print-view .print-section h2 { break-after: avoid-page; }
+    .print-view .report-note { padding: 5pt 0; border: 0; font-size: 8pt; }
     .print-view .table-wrap { overflow: visible; }
-    .print-view table { font-size: 9pt; white-space: normal; }
+    .print-view table { font-size: 9pt; white-space: normal; overflow-wrap: anywhere; }
     .print-view thead { display: table-header-group; }
     .print-view tr { break-inside: avoid; }
     .print-view th, .print-view td { padding: 5pt 6pt; }

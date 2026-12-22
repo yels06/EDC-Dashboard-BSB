@@ -114,6 +114,8 @@ class ReportEnhancementTest extends TestCase
             $this->assertSame(4, $detailSheet->getHighestRow());
             $this->assertSame(DataType::TYPE_STRING, $detailSheet->getCell('C2')->getDataType());
             $this->assertSame(DataType::TYPE_NUMERIC, $detailSheet->getCell('K2')->getDataType());
+            $this->assertSame('B', $detailSheet->getCell('F2')->getValue());
+            $this->assertSame('A', $detailSheet->getCell('F3')->getValue());
 
             // Cari baris dengan PCODE 011000 untuk memastikan nol di depan tetap utuh
             $pcodes = [
@@ -138,8 +140,61 @@ class ReportEnhancementTest extends TestCase
         $detail = $this->get('/laporan/ekspor/csv?type=detail')->assertOk()->streamedContent();
         $this->assertStringContainsString('PCODE,RESPCODE', $detail);
         $this->assertStringContainsString('09:05:03', $detail);
+        $this->assertStringContainsString(',A,"Cabang A","ON US",', $detail);
 
         $this->get('/laporan/ekspor/csv?type=ngasal')->assertNotFound();
+    }
+
+    public function test_transferred_machine_preserves_historical_branch_totals(): void
+    {
+        $branchB = DB::table('branches')->where('code', 'B')->value('id');
+        $machine = DB::table('machines')->where('terminal_code', 'T01')->value('id');
+        $snapshot = DB::table('machine_snapshots')->where('machine_id', $machine)->first();
+
+        DB::table('machine_snapshots')->where('id', $snapshot->id)
+            ->update(['effective_until' => '2026-12-18']);
+        DB::table('machine_snapshots')->insert([
+            'machine_id' => $machine,
+            'branch_id' => $branchB,
+            'import_batch_id' => $snapshot->import_batch_id,
+            'merchant_name' => 'Toko Anggrek',
+            'effective_from' => '2026-12-19',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $this->actingAs($this->account('Administrator'));
+        $response = $this->get('/laporan')->assertOk();
+        $branches = $response->viewData('branchSummary')->keyBy('branch_code');
+        $machines = $response->viewData('machineSummary')->keyBy('terminal_code');
+        $summary = $response->viewData('summary');
+
+        $this->assertSame(2, $branches['A']->population);
+        $this->assertSame(2, $branches['B']->population);
+        $this->assertSame(40000, (int) $branches['A']->total);
+        $this->assertSame(60000, (int) $branches['B']->total);
+        $this->assertSame(100000, (int) $branches->sum('total'));
+        $this->assertSame(3, $summary['population']);
+        $this->assertSame(100000, (int) $machines->sum('total'));
+        $this->assertSame('B', $machines['T01']->branch_code);
+        $this->assertSame(40000, (int) $machines['T01']->total);
+
+        $filtered = $this->get('/laporan?branch=A')->assertOk();
+        $this->assertSame(40000, (int) $filtered->viewData('branchSummary')->sum('total'));
+        $this->assertSame('A', $filtered->viewData('machineSummary')->keyBy('terminal_code')['T01']->branch_code);
+        $this->assertStringContainsString('A,"Cabang A",2,1,1,2,40000',
+            $this->get('/laporan/ekspor/csv?type=cabang')->assertOk()->streamedContent());
+    }
+
+    public function test_empty_period_keeps_report_sections_and_zero_total(): void
+    {
+        $this->actingAs($this->account('Administrator'));
+        $response = $this->get('/laporan?start=2026-12-17&end=2026-12-17')->assertOk();
+        $response->assertSee('Rekap harian')->assertSee('Rekap per cabang')->assertSee('Rekap per mesin');
+        $this->assertSame(0, $response->viewData('summary')['qty']);
+        $this->assertSame(0, (int) $response->viewData('summary')['total']);
+        $this->assertCount(0, $response->viewData('branchSummary'));
+        $this->assertCount(0, $response->viewData('machineSummary'));
     }
 
     public function test_detects_zero_nominal_and_paired_mini_atm_rows(): void

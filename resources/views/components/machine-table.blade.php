@@ -25,3 +25,4 @@
         <td>Rp{{ number_format($summary['total'], 0, ',', '.') }}</td>
     </tr>
 </x-data-table>
+<p class="report-note">Cabang dan merchant menampilkan snapshot terakhir yang sesuai filter. Nominal mencakup seluruh transaksi terminal dalam periode dan cakupan filter.</p>
