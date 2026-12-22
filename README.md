@@ -83,14 +83,14 @@ Setup ulang mempertahankan kata sandi akun demo dan contoh transaksi yang sudah 
 
 | Role          | Akun lokal             | Halaman awal | Menu yang terlihat                                                   |
 | ------------- | ---------------------- | ------------ | -------------------------------------------------------------------- |
-| Administrator | administrator@edc.test | Dashboard    | Ketujuh menu termasuk Pengaturan                                     |
-| Operasional   | operasional@edc.test   | Dashboard    | Dashboard, Monitoring Transaksi, QRIS, Status EDC, Merchant, Laporan |
-| Monitoring    | monitoring@edc.test    | Dashboard    | Dashboard, Monitoring Transaksi, QRIS, Status EDC                    |
+| Administrator | administrator@edc.test | Dashboard    | Keenam menu termasuk Pengaturan                                      |
+| Operasional   | operasional@edc.test   | Dashboard    | Dashboard, Monitoring Transaksi, Status EDC, Merchant, Laporan       |
+| Monitoring    | monitoring@edc.test    | Dashboard    | Dashboard, Monitoring Transaksi, Status EDC                          |
 | Viewer        | viewer@edc.test        | Laporan      | Hanya Laporan untuk dibaca                                           |
 
 Kata sandi tiap akun dibuat acak saat seeding lokal pertama dan ditampilkan sekali di terminal. Jangan unggah kredensial ke Git. Jika lupa, jalankan `php artisan demo:password Viewer`. Ganti Viewer dengan Administrator, Operasional, atau Monitoring sesuai kebutuhan. Perintah ini hanya untuk akun demo pada lingkungan local.
 
-K01 masih menunggu persetujuan pembimbing. Hak melihat halaman impor, riwayat, ekspor dan cetak aplikasi dicadangkan untuk Administrator. Form unggah dan riwayat batch masih perlu dikerjakan. Ekspor yang tersedia mencakup rekap harian, per cabang, per mesin, dan detail transaksi (CSV dan XLSX multi-sheet). Izin cetak mengatur halaman cetak khusus aplikasi. Setiap akun demo awal bisa melihat semua cabang sintetis. Pengujian juga mencakup akun terbatas ke satu cabang dan tanpa penugasan.
+K01 masih menunggu persetujuan pembimbing. Akses impor, riwayat batch, ekspor dan cetak aplikasi dicadangkan untuk Administrator. [Progres Arif](docs/progress-arif.md) menjelaskan pengelolaan akun, cabang, audit dan impor sintetis. Ekspor mencakup rekap harian, per cabang, per mesin dan detail transaksi. CSV memuat jenis laporan yang dipilih. XLSX memuat keempatnya dalam lembar terpisah. Izin cetak mengatur halaman cetak khusus aplikasi. Setiap akun demo awal bisa melihat semua cabang sintetis. Pengujian juga mencakup akun terbatas ke satu cabang dan tanpa penugasan.
 
 ## 3. Struktur folder dan pemilik
 
@@ -100,7 +100,7 @@ Lihat [peta seluruh file](docs/struktur-folder.md) untuk nama dan letak file. Fo
 | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | `bootstrap/app.php`, `bootstrap/providers.php`                       | Konfigurasi awal aplikasi dan provider. Soni                                                                                                |
 | `routes/web.php`, `routes/console.php`                               | Rute web, pemeriksaan izin dan perintah akun lokal. Soni dan Arif                                                                           |
-| `config/menu.php`                                                    | Tujuh menu, ikon, urutan, serta izin per halaman. Soni dan Arif                                                                             |
+| `config/menu.php`                                                    | Enam menu, ikon, urutan, serta izin per halaman. Soni dan Arif                                                                              |
 | `config/access.php`                                                  | Pemetaan awal role ke izin. Arif                                                                                                            |
 | `app/Models/User.php`                                                | Akun, role dan halaman awal. Arif                                                                                                           |
 | `app/Http/Controllers/Auth/`, `app/Http/Middleware/`                 | Login, logout dan penonaktifan sesi. Arif                                                                                                   |
@@ -108,7 +108,7 @@ Lihat [peta seluruh file](docs/struktur-folder.md) untuk nama dan letak file. Fo
 | `app/Http/Controllers/MonitoringController.php`                      | Meneruskan filter dan hasil kueri ke view fitur. Adiel mengelola filter dan data. Soni mengintegrasikan dashboard dan laporan               |
 | `app/Services/Monitoring/MonitoringData.php`                         | Kueri terpusat, cabang, aktivitas mesin dan agregasi. Adiel (rekap cabang & indikator kualitas data oleh Soni)                              |
 | `app/Services/Reports/`, `app/Http/Controllers/ReportController.php` | Rekap harian/cabang/mesin/detail, CSV, XLSX multi-sheet dan cetak. Soni mengelola laporan dan cetak. Adiel menyediakan kueri dan CSV detail |
-| `app/Services/Imports/`                                              | Arif mengembangkan pengimpor sesuai kontrak data. Unggahan belum terhubung                                                                  |
+| `app/Services/Imports/`                                              | Arif mengelola pembacaan CSV/XLSX, validasi, pratinjau, publikasi dan pemulihan batch                                                       |
 | `database/migrations/`                                               | Skema akses dan operasional. Arif menyepakati relasi data dengan Adiel                                                                      |
 | `database/seeders/`                                                  | RoleSeeder untuk Arif dan DemoSeeder untuk data uji Adiel                                                                                   |
 | `resources/views/layouts/`                                           | app.blade.php untuk halaman internal dan auth.blade.php untuk login. Soni                                                                   |
@@ -117,8 +117,8 @@ Lihat [peta seluruh file](docs/struktur-folder.md) untuk nama dan letak file. Fo
 | `resources/css/app.css`                                              | Gaya global, navigasi dan komponen bersama. Soni                                                                                            |
 | `resources/css/pages/`, `resources/js/pages/`                        | CSS dan JS khusus halaman. Pemilik modul masing-masing                                                                                      |
 | `resources/js/app.js`, `vite.config.js`                              | Ikon, menu kecil, interaksi umum dan Vite. Soni                                                                                             |
-| `storage/app/private/`                                               | Lokasi privat untuk pengembangan impor setelah ada persetujuan. Arif                                                                        |
-| `tests/Feature/`                                                     | RoleTest, MonitoringTest, DashboardReportTest dan ReportEnhancementTest. Semua anggota menambah tes untuk fiturnya                          |
+| `storage/app/private/`                                               | Lokasi privat unggahan sintetis. Arif                                                                                                       |
+| `tests/Feature/`                                                     | RoleTest, MonitoringTest, DashboardReportTest, ReportEnhancementTest serta tes akun, audit, hak akses dan impor.                            |
 | `public/`                                                            | Pintu masuk web dan hasil build. Arahkan web server hanya ke folder ini                                                                     |
 
 Konfigurasi standar lainnya mengikuti bawaan Laravel. Koneksi memakai nilai dari .env. Akun menggunakan Eloquent serta Spatie Laravel Permission. Kueri rekap menggunakan Laravel Query Builder. Tampilan memakai Blade, Tailwind CSS 4, JavaScript, Lucide dan Chart.js melalui Vite.
@@ -132,7 +132,7 @@ Konfigurasi standar lainnya mengikuti bawaan Laravel. Koneksi memakai nilai dari
 | Soni    | `dashboard/`, `laporan/`    | S03–S08 · Statistik, grafik, rekap cabang/mesin (S04), ekspor CSV/XLSX multi-sheet (S05), lalu integrasi penuh (S06–S08).                                |
 | Soni    | `laporan/cetak.blade.php`   | D04–D08 · Jaga konsistensi tampilan bersama dan uji hasil cetak dengan filter yang sama seperti halaman laporan.                                         |
 | Adiel   | `transaksi/`, `status-edc/` | AD03–AD08 · Terapkan filter, pencarian, perhitungan nominal, riwayat aktivitas mesin dan ekspor CSV detail.                                              |
-| Adiel   | `merchant/`, `qris/`        | D04–D08 · Tampilkan daftar dan detail merchant, relasi mesin serta statistik transaksi. Konfirmasi sumber QRIS dan identitas merchant sebelum integrasi. |
+| Adiel   | `merchant/`                 | D04–D08 · Tampilkan daftar dan detail merchant, relasi mesin serta statistik transaksi. Sumber QRIS dan identitas merchant menunggu konfirmasi.          |
 
 Kode tugas mengikuti checklist awal. Soni dan Adiel berbagi tugas D04–D08 sesuai cakupan pada tabel.
 
@@ -153,11 +153,11 @@ Tanggal awal dan akhir bersifat inklusif. Periode awal 18–19 Desember 2026 men
 ## 5. Checklist verifikasi lokal
 
 - [ ] Jalankan `php artisan route:list --except-vendor` dan `php artisan test`. Tes berjalan di SQLite dalam memori.
-- [ ] Masuk sebagai Administrator dan periksa tujuh menu. Impor ada di topbar.
+- [ ] Masuk sebagai Administrator dan periksa enam menu. Impor ada di topbar.
 - [ ] Pada 18–19 Desember 2026, periksa 3 mesin, 3 baris, Rp100.000, 2 mesin bertransaksi dan 1 tanpa transaksi.
 - [ ] Pilih 18 Desember saja untuk T01 dengan Rp15.000 dan Rp25.000. Pada 19 Desember hanya T03 dengan Rp60.000. T02 tetap tanpa transaksi.
 - [ ] Pilih Cabang A di Laporan. Pastikan rekap harian, cabang, dan mesin sama-sama berjumlah Rp40.000. CSV dan XLSX rekap harus berisi satu hari, dua baris transaksi dan Rp40.000. Cetak harus memakai filter yang sama.
-- [ ] Masuk sebagai Operasional lalu Monitoring. Periksa masing-masing 6 dan 4 menu.
+- [ ] Masuk sebagai Operasional lalu Monitoring. Periksa masing-masing 5 dan 3 menu.
 - [ ] Masuk sebagai Viewer. Pastikan hanya Laporan terlihat dan `/pengaturan` serta `/laporan/ekspor/csv` menghasilkan 403.
 - [ ] Keluar lalu buka `/dashboard`. Sistem meminta login kembali.
 
@@ -194,7 +194,7 @@ Soni menyiapkan repositori privat dan branch `develop`. Buat branch fitur dari `
 
 Ajukan pull request ke `develop`. Sertakan ID tugas, cara menguji, hasil yang diharapkan dan bukti dengan data sintetis. Minta anggota lain mencoba ulang sebelum Soni menggabungkan perubahan. Gunakan `main` untuk versi stabil yang sudah diuji bersama.
 
-Simpan hanya kode, migrasi, contoh konfigurasi dan data sintetis di Git. Jangan sertakan .env, kata sandi, file bank, HTML lama yang masih memuat data bank, hasil ekspor, dump SQL atau kredensial. Versi ini disiapkan untuk demo lokal. Integrasi file asli, pengaturan akun yang dapat disunting, log lengkap, retensi, pencadangan dan deployment menunggu pengembangan serta keputusan K01–K06.
+Simpan hanya kode, migrasi, contoh konfigurasi dan data sintetis di Git. Jangan sertakan .env, kata sandi, file bank, HTML lama yang masih memuat data bank, hasil ekspor, dump SQL atau kredensial. Versi ini disiapkan untuk demo lokal. Integrasi data asli, retensi, pencadangan dan deployment menunggu pengembangan serta keputusan K01–K06.
 
 ### Rujukan teknis
 

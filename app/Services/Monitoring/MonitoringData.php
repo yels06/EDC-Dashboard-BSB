@@ -34,7 +34,9 @@ class MonitoringData
             ->join('machines as m', 's.machine_id', '=', 'm.id')
             ->join('import_batches as master', 's.import_batch_id', '=', 'master.id')
             ->where('master.status', 'published')
-            ->whereIn('b.code', $codes->keys())
+            // PHP mengubah sebagian kunci menjadi integer. Bandingkan '1' dan '001' sebagai teks.
+            ->whereIn('b.code', $codes->keys()->map(fn ($code) => (string) $code))
+            ->when(! $user->all_branches, fn ($q) => $q->where('s.branch_id', $user->branch_id))
             ->where('s.effective_from', '<=', $filter['end'])
             ->where(fn ($q) => $q->whereNull('s.effective_until')->orWhere('s.effective_until', '>=', $filter['start']))
             ->when(isset($filter['q']) && trim($filter['q']) !== '', function ($query) use ($filter) {
@@ -51,6 +53,8 @@ class MonitoringData
             ->join('transactions as t', 't.machine_snapshot_id', '=', 's.id')
             ->join('import_batches as batch', 't.import_batch_id', '=', 'batch.id')
             ->where('batch.status', 'published')
+            ->whereColumn('t.local_date', '>=', 's.effective_from')
+            ->where(fn ($q) => $q->whereNull('s.effective_until')->orWhereColumn('t.local_date', '<=', 's.effective_until'))
             ->whereBetween('t.local_date', [$filter['start'], $filter['end']])
             ->when(isset($filter['channel']), fn ($q) => $q->where('t.channel', $filter['channel']));
     }

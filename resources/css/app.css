@@ -1,6 +1,7 @@
 @import "tailwindcss" source(none);
 @import "./pages/branding.css";
 @import "./pages/auth.css";
+@import "./pages/administration.css";
 @import "./pages/dashboard.css";
 @import "./pages/print.css";
 @import "./pages/navigation.css";

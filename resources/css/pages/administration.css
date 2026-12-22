@@ -1,0 +1,23 @@
+.admin-form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr));
+    gap: 16px;
+    align-items: start;
+    padding: 18px 22px 22px;
+}
+.admin-form input[type="file"] { height: auto; padding: 6px; }
+.admin-form input::file-selector-button {
+    color: var(--blue); background: #e0efff; padding: 5px 10px;
+    margin-right: 8px; border-radius: 6px; cursor: pointer; font-weight: 650;
+}
+.admin-form input:is([type="checkbox"], [type="radio"]) { width: 18px; height: 18px; accent-color: var(--blue); }
+.admin-wide { grid-column: 1 / -1; }
+.admin-actions, .admin-nav { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.admin-nav a { font-size: .92rem; font-weight: 650; }
+.admin-nav a:not(.button) { color: var(--blue); padding: 8px 12px; border-radius: 8px; }
+.admin-nav a:not(.button):is(:hover, [aria-current="page"]) { background: #dcebfc; color: #004d99; }
+@media (max-width: 720px) {
+    .admin-form { padding: 15px; gap: 12px; }
+    .admin-nav { gap: 6px; }
+    .admin-actions > .button { flex: 1 1 auto; }
+}
