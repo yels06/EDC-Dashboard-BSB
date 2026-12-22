@@ -6,6 +6,8 @@
     <div class="profile">
         @can('imports.create')
             <a class="button primary compact" href="{{ route('impor') }}"><i data-icon="CloudUpload"></i> Impor<span> data</span></a>
+        @elsecan('imports.history')
+            <a class="button compact" href="{{ route('impor.history') }}"><i data-icon="Database"></i> Riwayat<span> impor</span></a>
         @endcan
         <div class="identity">
             <div class="avatar">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</div>

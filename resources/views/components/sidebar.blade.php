@@ -7,7 +7,7 @@
     <nav aria-label="Menu utama">
         @foreach (config('menu') as $route => $item)
             @can($item['permission'])
-                <a href="{{ route($route) }}" @if(request()->routeIs($route)) aria-current="page" @endif>
+                <a href="{{ route($route) }}" @if(request()->routeIs($route, $route.'.*')) aria-current="page" @endif>
                     <i data-icon="{{ $item['icon'] }}"></i>{{ $item['label'] }}
                 </a>
             @endcan

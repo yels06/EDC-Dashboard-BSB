@@ -90,7 +90,7 @@ Setup ulang mempertahankan kata sandi akun demo dan contoh transaksi yang sudah 
 
 Kata sandi tiap akun dibuat acak saat seeding lokal pertama dan ditampilkan sekali di terminal. Jangan unggah kredensial ke Git. Jika lupa, jalankan `php artisan demo:password Viewer`. Ganti Viewer dengan Administrator, Operasional, atau Monitoring sesuai kebutuhan. Perintah ini hanya untuk akun demo pada lingkungan local.
 
-K01 masih menunggu persetujuan pembimbing. Hak melihat halaman impor, riwayat, ekspor dan cetak aplikasi dicadangkan untuk Administrator. Form unggah dan riwayat batch masih perlu dikerjakan. Ekspor yang tersedia hanya rekap harian CSV/XLSX. Izin cetak mengatur halaman cetak khusus aplikasi. Setiap akun demo awal bisa melihat semua cabang sintetis. Pengujian juga mencakup akun terbatas ke satu cabang dan tanpa penugasan.
+K01 masih menunggu persetujuan pembimbing. Hak melihat halaman impor, riwayat, ekspor dan cetak aplikasi dicadangkan untuk Administrator. [Progres Arif](docs/progress-arif.md) menjelaskan pengelolaan akun, cabang, audit dan impor sintetis. Ekspor yang tersedia hanya rekap harian CSV/XLSX. Izin cetak mengatur halaman cetak khusus aplikasi. Setiap akun demo awal bisa melihat semua cabang sintetis. Pengujian juga mencakup akun terbatas ke satu cabang dan tanpa penugasan.
 
 ## 3. Struktur folder dan pemilik
 
@@ -108,7 +108,7 @@ Lihat [peta seluruh file](docs/struktur-folder.md) untuk nama dan letak file. Fo
 | `app/Http/Controllers/MonitoringController.php` | Meneruskan filter dan hasil kueri ke view fitur. Adiel mengelola filter dan data. Soni mengintegrasikan dashboard dan laporan |
 | `app/Services/Monitoring/MonitoringData.php` | Kueri terpusat, cabang, aktivitas mesin dan agregasi. Adiel |
 | `app/Services/Reports/`, `app/Http/Controllers/ReportController.php` | Rekap harian, CSV, XLSX dan cetak. Soni mengelola laporan dan cetak. Adiel menyediakan kueri dan CSV detail |
-| `app/Services/Imports/` | Arif mengembangkan pengimpor sesuai kontrak data. Unggahan belum terhubung |
+| `app/Services/Imports/` | Arif mengelola pembacaan CSV/XLSX, validasi, pratinjau, publikasi dan pemulihan batch |
 | `database/migrations/` | Skema akses dan operasional. Arif menyepakati relasi data dengan Adiel |
 | `database/seeders/` | RoleSeeder untuk Arif dan DemoSeeder untuk data uji Adiel |
 | `resources/views/layouts/` | app.blade.php untuk halaman internal dan auth.blade.php untuk login. Soni |
@@ -117,7 +117,7 @@ Lihat [peta seluruh file](docs/struktur-folder.md) untuk nama dan letak file. Fo
 | `resources/css/app.css` | Gaya global, navigasi dan komponen bersama. Soni |
 | `resources/css/pages/`, `resources/js/pages/` | CSS dan JS khusus halaman. Pemilik modul masing-masing |
 | `resources/js/app.js`, `vite.config.js` | Ikon, menu kecil, interaksi umum dan Vite. Soni |
-| `storage/app/private/` | Lokasi privat untuk pengembangan impor setelah ada persetujuan. Arif |
+| `storage/app/private/` | Lokasi privat unggahan sintetis. Arif |
 | `tests/Feature/` | RoleTest dan MonitoringTest. Semua anggota menambah tes untuk fiturnya |
 | `public/` | Pintu masuk web dan hasil build. Arahkan web server hanya ke folder ini |
 
@@ -194,7 +194,7 @@ Soni menyiapkan repositori privat dan branch `develop`. Buat branch fitur dari `
 
 Ajukan pull request ke `develop`. Sertakan ID tugas, cara menguji, hasil yang diharapkan dan bukti dengan data sintetis. Minta anggota lain mencoba ulang sebelum Soni menggabungkan perubahan. Gunakan `main` untuk versi stabil yang sudah diuji bersama.
 
-Simpan hanya kode, migrasi, contoh konfigurasi dan data sintetis di Git. Jangan sertakan .env, kata sandi, file bank, HTML lama yang masih memuat data bank, hasil ekspor, dump SQL atau kredensial. Versi ini disiapkan untuk demo lokal. Integrasi file asli, pengaturan akun yang dapat disunting, log lengkap, retensi, pencadangan dan deployment menunggu pengembangan serta keputusan K01–K06.
+Simpan hanya kode, migrasi, contoh konfigurasi dan data sintetis di Git. Jangan sertakan .env, kata sandi, file bank, HTML lama yang masih memuat data bank, hasil ekspor, dump SQL atau kredensial. Versi ini disiapkan untuk demo lokal. Integrasi data asli, retensi, pencadangan dan deployment menunggu pengembangan serta keputusan K01–K06.
 
 ### Rujukan teknis
 

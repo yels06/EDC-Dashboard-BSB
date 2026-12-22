@@ -28,6 +28,12 @@ abstract class TestCase extends \Illuminate\Foundation\Testing\TestCase
         $this->seed();
     }
 
+    // SQLite :memory: selalu mulai kosong. Tidak perlu menghapus tabel saat bootstrap tes.
+    protected function migrateDatabases(): void
+    {
+        $this->artisan('migrate', ['--no-interaction' => true])->assertSuccessful();
+    }
+
     protected function account(string $name): User
     {
         return User::where('email', strtolower($name).'@edc.test')->firstOrFail();
