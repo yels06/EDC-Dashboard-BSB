@@ -1,0 +1,49 @@
+<!-- Kedua menara selalu masuk dalam viewBox. Bentang samping mengisi ruang yang lebih lebar. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="398 0 228 80" fill="#085ca8">
+    <defs>
+        <g id="menara" fill="#e53221">
+            <path d="M-18 5 4 0 18 3 18 5 5 3-18 7Z" fill="#aa201c"/>
+            <path d="M-14 7 6 3V53H1V23L-9 24V53H-14Z"/>
+            <path d="M6 3 14 5V53H9V24L6 23Z" fill="#b3211c"/>
+            <path d="M-9 31 1 30V33L-9 34ZM-9 46 1 45V48L-9 49Z"/>
+            <path d="M-12 8V12M-9 7.5V11.5M-6 7V11M-3 6.5V10.5M0 6V10M3 5.5V9.5" stroke="white" opacity=".74"/>
+            <circle cx="-4" cy="17" r="4.1" fill="white"/>
+            <path d="M-4 14V17L-2 18" stroke="#085ca8" fill="none"/>
+        </g>
+        <g id="pilar">
+            <path d="M-11 0H11L5 5 4 11H-4L-5 5Z"/>
+            <path d="M-7 11H7V13H-7Z"/>
+        </g>
+        <pattern id="pagar" width="5" height="3" patternUnits="userSpaceOnUse">
+            <path d="M0 0H1V3H0Z"/>
+        </pattern>
+    </defs>
+
+    <!-- Tepian Sungai Musi -->
+    <g opacity=".11">
+        <path d="M70 71V49H92V43H107V53H119V36H126V31H138V36H145V50H177V45H189V49H197V35H208V41H222V50H230V40H238V32H249V40H254V52H276V48H295V54H330V48H347V55H372V63H397V71Z"/>
+        <path d="M626 71V62H648V53H663V49H688V54H712V44H721V40H732V44H739V52H761V35H776V32H786V45H811V38H835V52H855V44H881V28H902V51H916V43H967V71Z"/>
+        <path d="M290 53V43L283 43 301 34 296 34 306 25 316 34 311 34 329 43H322V53ZM334 48V31L331 30 336 18 341 30 338 31V48Z"/>
+    </g>
+
+    <!-- Bentang jembatan dan kedua menara -->
+    <g fill="none" stroke="#315d83" stroke-width=".8" opacity=".32">
+        <path d="M282 54 449 10Q518 29 575 18L746 55M331 54 449 12M575 20 689 54"/>
+        <path d="M0 50H1024"/>
+    </g>
+    <use href="#menara" transform="translate(449 5)"/>
+    <use href="#menara" transform="translate(575 14) scale(.84)"/>
+    <path d="M0 50H1024V53H0Z" fill="url(#pagar)" opacity=".3"/>
+    <path d="M0 53H1024V58H0Z" fill="#e53221"/>
+    <path d="M0 57H1024V61Q930 55 829 62Q786 54 752 62Q703 54 665 62Q618 54 575 63Q512 54 449 63Q397 54 354 62Q303 54 256 62Q218 54 169 62Q93 55 0 61Z" fill="#b3211c"/>
+    <g fill="#506d86" opacity=".56">
+        <path d="M434 58H464L460 66 462 71H436L438 66ZM562 58H588L584 66 586 71H564L566 66Z"/>
+        <use href="#pilar" x="169" y="58"/>
+        <use href="#pilar" x="256" y="58"/>
+        <use href="#pilar" x="354" y="58"/>
+        <use href="#pilar" x="665" y="58"/>
+        <use href="#pilar" x="752" y="58"/>
+        <use href="#pilar" x="829" y="58"/>
+    </g>
+    <path d="M0 71H410M620 71H1024M417 71H478M549 71H598M295 75H374M382 74H400M430 74H459M440 77H469M473 74H506M534 76H556M558 74H591M569 77H580M610 75H663M678 74H753" stroke="#085ca8" opacity=".25"/>
+</svg>

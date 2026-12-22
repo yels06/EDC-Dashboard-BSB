@@ -22,6 +22,9 @@ class MonitoringController
             default => null,
         };
 
-        return view("pages.{$page}.index", compact('summary', 'filter', 'branches', 'records'));
+        $branchSummary = $page === 'laporan' ? $data->branchSummary($account, $filter) : collect();
+        $machineSummary = $page === 'laporan' ? $data->machines($account, $filter)->get() : collect();
+
+        return view("pages.{$page}.index", compact('summary', 'filter', 'branches', 'records', 'branchSummary', 'machineSummary'));
     }
 }
