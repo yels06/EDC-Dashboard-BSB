@@ -1,0 +1,81 @@
+/* ========================================
+   BANK SUMSEL BABEL - BRANDING
+   ======================================== */
+
+/* Sidebar branding */
+
+#sidebar .sidebar-head {
+    padding: 20px 16px 18px;
+    gap: 10px;
+    border-bottom-color: #ffffff38;
+}
+
+.bsb-sidebar-brand {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    text-align: center;
+}
+
+.bsb-brand-logo {
+    width: min(100%, 206px);
+    height: auto;
+    margin-bottom: 10px;
+    filter: brightness(0) invert(1);
+}
+
+.bsb-brand-title {
+    font-size: 14px;
+    font-weight: 650;
+    color: #ffffff;
+    line-height: 1.35;
+}
+
+.bsb-brand-subtitle {
+    font-size: 12px;
+    font-weight: 400;
+    color: #b4dcff;
+}
+
+/* Topbar branding */
+
+.topbar.bsb-topbar {
+    padding-block: 0;
+    isolation: isolate;
+    overflow: hidden;
+}
+
+.bsb-topbar .profile {
+    margin-left: 0;
+}
+
+.bsb-topbar-watermark {
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: min(56%, 930px);
+    height: 73px;
+    margin-inline: -4%;
+    z-index: -1;
+    opacity: 0.8;
+    mask-image: linear-gradient(90deg, transparent, #000 20% 80%, transparent);
+    pointer-events: none;
+}
+
+@media (max-width: 800px) {
+    .bsb-topbar .button.compact svg {
+        display: none;
+    }
+
+    .bsb-topbar-watermark {
+        margin-inline: -3%;
+    }
+}
+
+@media (max-width: 720px) {
+    .bsb-topbar-watermark {
+        height: 61px;
+    }
+}
