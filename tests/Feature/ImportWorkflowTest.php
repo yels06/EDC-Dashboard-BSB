@@ -261,9 +261,13 @@ class ImportWorkflowTest extends TestCase
         $this->assertCount(3, Storage::disk('local')->allFiles('imports'));
 
         $this->admin->forceFill(['branch_id' => null])->save();
-        foreach (['/impor', '/impor/riwayat', '/impor/'.$a->id, '/dashboard', '/qris', '/pengaturan', '/laporan/cetak'] as $path) {
+        foreach ([
+            '/impor', '/impor/riwayat', '/impor/'.$a->id,
+            '/dashboard', '/transaksi', '/status-edc', '/merchant', '/laporan', '/pengaturan', '/laporan/cetak',
+        ] as $path) {
             $this->get($path)->assertForbidden();
         }
+        $this->get('/qris')->assertNotFound();
         $this->post('/impor', [])->assertForbidden();
         $this->post("/impor/$a->id/tarik")->assertForbidden();
         $this->post('/logout')->assertRedirect('/login');

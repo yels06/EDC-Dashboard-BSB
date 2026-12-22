@@ -25,7 +25,6 @@ Route::middleware(['auth', EnsureActive::class, EnsureBranchAccess::class])->gro
     foreach (config('menu') as $name => $menu) {
         $route = match ($name) {
             'pengaturan' => Route::get('/pengaturan', [UserController::class, 'index']),
-            'qris' => Route::view('/qris', 'pages.qris.index'),
             default => Route::get('/'.$name, MonitoringController::class),
         };
         $route->can($menu['permission'])->name($name);
