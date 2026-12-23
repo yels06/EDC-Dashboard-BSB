@@ -24,7 +24,7 @@ class BankWorkbookImportTest extends TestCase
         $this->actingAs($this->admin);
     }
 
-    private function upload(string $source, array $rows, ?string $binaryPart = null): object
+    private function upload(string $source, array $rows, ?string $binaryPart = null, ?\Closure $configureArchive = null): object
     {
         $book = new Spreadsheet();
         $headers = array_keys(config("imports.workbooks.$source.headers"));
@@ -40,10 +40,15 @@ class BankWorkbookImportTest extends TestCase
         $path = Storage::disk('local')->path('workbook-uji.xlsx');
         try {
             (new Xlsx($book))->save($path);
-            if ($binaryPart !== null) {
+            if ($binaryPart !== null || $configureArchive) {
                 $archive = new ZipArchive();
                 $this->assertTrue($archive->open($path));
-                $archive->addFromString($binaryPart, 'pengaturan printer uji');
+                if ($binaryPart !== null) {
+                    $archive->addFromString($binaryPart, 'pengaturan printer uji');
+                }
+                if ($configureArchive) {
+                    $configureArchive($archive);
+                }
                 $archive->close();
             }
             $file = new UploadedFile($path, 'contoh.xlsx', null, null, true);
@@ -102,6 +107,9 @@ class BankWorkbookImportTest extends TestCase
         ]);
         $this->assertDatabaseCount('machine_snapshots', 5);
         $this->assertDatabaseCount('import_batch_branches', 2);
+        $office = DB::table('branches')->where('code', '901')->value('id');
+        $this->get("/pengaturan/cabang/$office/ubah")->assertOk()->assertSee('0 akun, 1 mesin, 1 batch impor');
+        $this->delete("/pengaturan/cabang/$office", ['confirm_code' => '901'])->assertSessionHasErrors('branch');
 
         $duplicates = $this->transactionRows();
         $duplicates['ON US'][1] = $duplicates['ON US'][0];
@@ -166,5 +174,56 @@ class BankWorkbookImportTest extends TestCase
         $batch = $this->upload('master', $this->masterRows(), 'xl/vbaProject.bin');
         $this->assertSame('rejected', $batch->status);
         $this->assertDatabaseCount('branches', 2);
+        $this->get('/impor/'.$batch->id)->assertSee('makro VBA')->assertDontSee('ukuran terurai');
+    }
+
+    public function test_archive_diagnostics_distinguish_binary_parts_from_expanded_size_without_leaking_paths(): void
+    {
+        $unsupported = $this->upload('master', $this->masterRows(), 'xl/printerSettings/rahasia.bin');
+        $this->assertSame('rejected', $unsupported->status);
+        $this->get('/impor/'.$unsupported->id)->assertOk()
+            ->assertSee('bagian biner yang tidak didukung')->assertDontSee('rahasia.bin');
+        config(['imports.max_expanded_kb' => 1]);
+        $oversized = $this->upload('master', $this->masterRows(), 'xl/printerSettings/printerSettings1.bin');
+        $this->assertSame('rejected', $oversized->status);
+        $this->get('/impor/'.$oversized->id)->assertOk()
+            ->assertSee('melebihi batas 1 KiB')->assertDontSee('makro VBA');
+        $this->assertDatabaseCount('machine_snapshots', 3);
+    }
+
+    public function test_invalid_source_dates_show_the_original_sheet_column_and_row(): void
+    {
+        $rows = $this->masterRows();
+        $rows['EDC'][0][2] = '31/02/2026';
+        $batch = $this->upload('master', $rows);
+        $this->assertSame('rejected', $batch->status);
+        $issue = json_decode($batch->issues, true, flags: JSON_THROW_ON_ERROR)[0];
+        $this->assertSame(['EDC', 3, 'TGL_AKTIF'], [$issue['sheet'], $issue['row'], $issue['column']]);
+        $this->assertStringContainsString('DD/MM/YYYY', $issue['reason']);
+        $this->assertStringNotContainsString('31/02/2026', $batch->issues);
+        $this->assertDatabaseCount('branches', 2);
+    }
+
+    public function test_macro_enabled_content_type_is_rejected_even_without_a_binary_part(): void
+    {
+        $batch = $this->upload('master', $this->masterRows(), configureArchive: function (ZipArchive $zip) {
+            $xml = $zip->getFromName('[Content_Types].xml');
+            $xml = str_replace('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml',
+                'application/vnd.ms-excel.sheet.macroEnabled.main+xml', $xml, $count);
+            $this->assertSame(1, $count);
+            $zip->addFromString('[Content_Types].xml', $xml);
+        });
+        $this->assertSame('rejected', $batch->status);
+        $this->assertStringContainsString('makro', $batch->issues);
+        $this->assertDatabaseCount('branches', 2);
+    }
+
+    public function test_encrypted_sheet_is_reported_separately_from_macros(): void
+    {
+        $batch = $this->upload('master', $this->masterRows(), configureArchive: function (ZipArchive $zip) {
+            $this->assertTrue($zip->setEncryptionName('xl/worksheets/sheet1.xml', ZipArchive::EM_AES_256, 'uji-sintetis'));
+        });
+        $this->assertSame('rejected', $batch->status);
+        $this->get('/impor/'.$batch->id)->assertSee('terenkripsi')->assertDontSee('makro VBA');
     }
 }

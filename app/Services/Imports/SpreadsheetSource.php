@@ -148,8 +148,9 @@ class SpreadsheetSource implements ImportSource
 
     private function workbook(array $sheets): iterable
     {
-        if (! $this->validArchive()) {
-            yield $this->error('XLSX', 1, 'File', 'Gunakan XLSX tanpa makro atau enkripsi dengan ukuran terurai sesuai batas.');
+        $archiveError = $this->archiveError();
+        if ($archiveError !== null) {
+            yield $this->error('XLSX', 1, 'File', $archiveError);
             return;
         }
         $reader = (new Xlsx())->setReadDataOnly(true)->setReadEmptyCells(false);
@@ -175,8 +176,12 @@ class SpreadsheetSource implements ImportSource
         $rows = 0;
         foreach ($info as $sheet) {
             $rows += max(0, $sheet['totalRows'] - $maxHeaderRow);
-            if ($rows > config('imports.max_rows') || $sheet['totalColumns'] > $width) {
-                yield $this->error($sheet['worksheetName'], 1, 'Ukuran', 'Jumlah baris atau kolom melewati batas format impor.');
+            if ($rows > config('imports.max_rows')) {
+                yield $this->error($sheet['worksheetName'], 1, 'Ukuran', 'Jumlah baris seluruh lembar melebihi batas '.config('imports.max_rows').' baris.');
+                return;
+            }
+            if ($sheet['totalColumns'] > $width) {
+                yield $this->error($sheet['worksheetName'], 1, 'Ukuran', "Periksa format kolom. Format baku memerlukan $standardWidth kolom dan format sumber memerlukan $bankWidth kolom.");
                 return;
             }
         }
@@ -230,30 +235,54 @@ class SpreadsheetSource implements ImportSource
         return ! array_diff(array_keys($headers), $actual);
     }
 
-    private function validArchive(): bool
+    private function archiveError(): ?string
     {
         $zip = new ZipArchive();
         if ($zip->open($this->path, ZipArchive::RDONLY | ZipArchive::CHECKCONS) !== true) {
-            return false;
+            return 'Arsip XLSX tidak dapat dibuka. Simpan ulang sebagai XLSX tanpa kata sandi.';
         }
         try {
-            if ($zip->numFiles > 256 || $zip->locateName('[Content_Types].xml') === false
+            if ($zip->numFiles > 256) {
+                return 'Arsip XLSX melebihi batas 256 bagian. Hapus objek atau lembar yang tidak diperlukan.';
+            }
+            if ($zip->locateName('[Content_Types].xml') === false
                 || $zip->locateName('xl/workbook.xml') === false || $zip->locateName('_rels/.rels') === false) {
-                return false;
+                return 'Struktur XLSX tidak lengkap. Simpan ulang sebagai buku kerja Excel (.xlsx).';
             }
             $expanded = 0;
+            $limit = config('imports.max_expanded_kb');
             for ($i = 0; $i < $zip->numFiles; ++$i) {
                 $entry = $zip->statIndex($i);
+                if ($entry === false) {
+                    return 'Salah satu bagian XLSX tidak dapat dibaca. Simpan ulang berkas.';
+                }
                 $expanded += $entry['size'];
-                if ($expanded > config('imports.max_expanded_kb') * 1024
-                    || $entry['encryption_method'] !== ZipArchive::EM_NONE
-                    || (str_ends_with(strtolower($entry['name']), '.bin')
-                        && ! preg_match('#\Axl/printerSettings/printerSettings[1-9][0-9]*\.bin\z#D', $entry['name']))) {
-                    return false;
+                if ($expanded > $limit * 1024) {
+                    return "Ukuran XLSX setelah diurai melebihi batas $limit KiB. Kurangi isi berkas.";
+                }
+                if ($entry['encryption_method'] !== ZipArchive::EM_NONE) {
+                    return 'XLSX terenkripsi. Gunakan salinan uji tanpa kata sandi.';
+                }
+                $name = strtolower($entry['name']);
+                if (str_ends_with($name, 'vbaproject.bin')) {
+                    return 'XLSX memuat makro VBA. Gunakan berkas tanpa makro.';
+                }
+                if (str_ends_with($name, '.bin')
+                    && ! preg_match('#\Axl/printerSettings/printerSettings[1-9][0-9]*\.bin\z#D', $entry['name'])) {
+                    return 'XLSX memuat bagian biner yang tidak didukung. Hanya pengaturan printer Excel yang diperbolehkan.';
                 }
             }
 
-            return true;
+            // Periksa metadata sesudah semua batas ukuran dan enkripsi diperiksa.
+            $types = $zip->getFromName('[Content_Types].xml');
+            if ($types === false) {
+                return 'Metadata XLSX tidak dapat dibaca. Simpan ulang berkas.';
+            }
+            if (preg_match('/macroEnabled|vbaProject|macroSheet/i', $types)) {
+                return 'Format buku kerja mendukung makro. Gunakan XLSX biasa tanpa makro.';
+            }
+
+            return null;
         } finally {
             $zip->close();
         }
@@ -289,8 +318,8 @@ class SpreadsheetSource implements ImportSource
         if (is_string($value)) {
             $value = trim($value, ' ');
             if ($key === 'effective_from' && preg_match('#\A(\d{1,2})[/-](\d{1,2})[/-](\d{4})\z#D', $value, $parts)) {
-                return checkdate((int) $parts[2], (int) $parts[1], (int) $parts[3])
-                    ? sprintf('%04d-%02d-%02d', $parts[3], $parts[2], $parts[1]) : false;
+                // Validitas kalender diperiksa oleh RowNormalizer agar pesan menunjuk ke kolom tanggal.
+                return sprintf('%04d-%02d-%02d', $parts[3], $parts[2], $parts[1]);
             }
             if ($key === 'local_time' && preg_match('/\A\d{1,6}\z/D', $value)) {
                 return implode(':', str_split(str_pad($value, 6, '0', STR_PAD_LEFT), 2));

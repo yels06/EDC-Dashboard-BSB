@@ -26,15 +26,16 @@
     </section>
     @if ($branch->exists)
         <section class="panel">
-            <details class="p-5">
-                <summary class="cursor-pointer font-semibold">Hapus cabang</summary>
-                <p class="footnote">Penghapusan permanen hanya tersedia jika cabang belum terkait dengan akun, penempatan mesin, atau riwayat impor.</p>
-                <form method="post" action="{{ route('pengaturan.cabang.destroy', $branch) }}">
-                    @csrf
-                    @method('DELETE')
-                    <button class="button" type="submit">Hapus {{ $branch->name }}</button>
-                </form>
-            </details>
+            <div class="section-title"><h2>Penghapusan cabang</h2></div>
+            <div class="branch-danger">
+                <div>
+                    <p class="font-semibold">{{ $branch->usageSummary() }}</p>
+                    <p class="muted">{{ $branch->hasUsage()
+                        ? 'Cabang belum dapat dihapus karena masih digunakan.'
+                        : 'Penghapusan bersifat permanen.' }}</p>
+                </div>
+                @include('pages.pengaturan.branch-delete', ['label' => 'Hapus cabang'])
+            </div>
         </section>
     @endif
 @endsection

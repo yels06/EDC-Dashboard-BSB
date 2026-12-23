@@ -32,7 +32,7 @@ class RowNormalizer
                 'admin_status' => $this->codeError($value, 40),
                 'merchant_name' => mb_strlen($value) <= 255 && ! preg_match('/[\x00-\x1f\x7f]|^=/u', $value)
                     ? null : 'Gunakan teks hingga 255 karakter tanpa rumus atau karakter kendali.',
-                'effective_from', 'effective_until', 'local_date' => $this->dateError($value),
+                'effective_from', 'effective_until', 'local_date' => $this->dateError($value, $column),
                 'local_time' => preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d$/D', $value)
                     ? null : 'Gunakan jam yang valid dalam format HH:MM:SS.',
                 'channel' => strtoupper($value) === $sheet && in_array($sheet, config('imports.sheets.transaksi'), true)
@@ -67,11 +67,13 @@ class RowNormalizer
             ? null : "Gunakan hingga $max karakter berupa huruf, angka, titik, garis bawah atau tanda hubung.";
     }
 
-    private function dateError(string $value): ?string
+    private function dateError(string $value, string $column): ?string
     {
         return preg_match('/^([1-9]\d{3})-(\d{2})-(\d{2})$/D', $value, $parts)
             && checkdate((int) $parts[2], (int) $parts[3], (int) $parts[1])
-            ? null : 'Gunakan tanggal yang valid dalam format YYYY-MM-DD.';
+            ? null : ($column === 'TGL_AKTIF'
+                ? 'Gunakan tanggal aktif yang valid dalam format DD/MM/YYYY atau YYYY-MM-DD.'
+                : 'Gunakan tanggal yang valid dalam format YYYY-MM-DD.');
     }
 
     private function decimal(string $value): string
