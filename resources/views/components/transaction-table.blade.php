@@ -1,5 +1,5 @@
 @props(['records'])
-<x-data-table caption="Rincian transaksi" :headers="['Tanggal dan jam', 'Terminal', 'Merchant', 'Cabang', 'Kanal', 'Nominal']">
+<x-data-table class="transaction-list" caption="Rincian transaksi" :headers="['Tanggal dan jam', 'Terminal', 'Merchant', 'Cabang', 'Kanal', 'Nominal']">
     @forelse ($records as $record)
         @php
             $rawTime = preg_replace('/\D/', '', (string) $record->local_time);
@@ -10,7 +10,7 @@
         <tr>
             <td>{{ \Carbon\Carbon::parse($record->local_date)->translatedFormat('d M Y') }} <span class="muted">{{ $timeDisplay }}</span></td>
             <td><strong>{{ $record->terminal_code }}</strong></td>
-            <td>{{ $record->merchant_name }}</td>
+            <td>{{ $record->merchant_name ?: '—' }}</td>
             <td>{{ $record->branch }}</td>
             <td>
                 <x-badge :tone="$record->channel === 'MINI ATM' ? 'lilac' : 'sky'">{{ $record->channel }}</x-badge>

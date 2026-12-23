@@ -46,9 +46,54 @@ td:last-child > .admin-actions { justify-content: flex-end; }
 .branch-dialog p { margin-top: 10px; }
 .branch-dialog .branch-identity { font-weight: 650; color: var(--blue); }
 .branch-dialog .admin-actions { margin-top: 22px; justify-content: flex-end; }
+body:has(.import-dialog[open]) { overflow: hidden; }
+.import-dialog {
+    width: min(480px, calc(100% - 32px));
+    max-height: calc(100dvh - 32px);
+    margin: auto;
+    padding: 0;
+    color: var(--ink);
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: 0 20px 60px #102e5640;
+}
+.import-dialog[open] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+}
+.import-dialog:has(.table-wrap) { width: min(1000px, calc(100% - 32px)); }
+.import-dialog::backdrop { background: #0c254e80; }
+.import-heading, .import-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 22px;
+}
+.import-heading { justify-content: space-between; border-bottom: 1px solid var(--line); }
+.import-heading .button { padding: 0 10px; }
+.import-result {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: max-content;
+    gap: 14px;
+    padding: 18px 22px;
+    overflow: auto;
+    overscroll-behavior: contain;
+    background: #f5f9fe;
+}
+.import-actions { justify-content: flex-end; flex-wrap: wrap; border-top: 1px solid var(--line); }
+.import-actions [data-import-publish] { display: contents; }
+.import-actions .muted { order: -1; margin-right: auto; }
+.import-actions .button:disabled { opacity: .65; cursor: wait; }
 @media (max-width: 720px) {
     .admin-form { padding: 15px; gap: 12px; }
     .branch-danger { padding: 0 15px 15px; gap: 12px; }
     .admin-nav { gap: 6px; }
     .admin-actions > .button { flex: 1 1 auto; }
+    .import-heading, .import-result, .import-actions { padding: 14px; }
+    .import-actions .muted { width: 100%; }
+    .import-actions form, .import-actions .button { flex: 1 1 auto; }
+    .import-actions .button { width: 100%; }
 }

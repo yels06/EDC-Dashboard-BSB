@@ -66,17 +66,31 @@ class MonitoringData
             ->orderByDesc('t.local_date')->orderByDesc('t.local_time')->orderByDesc('t.id');
     }
 
+    private function latestSnapshots(User $user, array $filter): Builder
+    {
+        $snapshots = $this->scope($user, $filter);
+        $latest = (clone $snapshots)
+            ->selectRaw('s.machine_id, MAX(s.effective_from) as since')->groupBy('s.machine_id');
+
+        return $snapshots
+            ->joinSub($latest, 'last_snapshot', fn ($j) => $j
+                ->on('last_snapshot.machine_id', '=', 's.machine_id')
+                ->on('last_snapshot.since', '=', 's.effective_from'));
+    }
+
+    public function merchantCount(User $user, array $filter): int
+    {
+        // Belum ada ID merchant. Hitung nama unik dari penempatan terakhir setiap terminal.
+        return $this->latestSnapshots($user, $filter)
+            ->distinct()->count(DB::raw("NULLIF(LOWER(TRIM(s.merchant_name)), '')"));
+    }
+
     public function machines(User $user, array $filter): Builder
     {
-        $latest = $this->scope($user, $filter)
-            ->selectRaw('s.machine_id, MAX(s.effective_from) as since')->groupBy('s.machine_id');
         $counts = $this->rows($user, $filter)
             ->selectRaw('s.machine_id, COUNT(*) as qty, SUM(t.nominal) as total')->groupBy('s.machine_id');
 
-        return $this->scope($user, $filter)
-            ->joinSub($latest, 'last_snapshot', fn ($j) => $j
-                ->on('last_snapshot.machine_id', '=', 's.machine_id')
-                ->on('last_snapshot.since', '=', 's.effective_from'))
+        return $this->latestSnapshots($user, $filter)
             ->leftJoinSub($counts, 'activity', 's.machine_id', '=', 'activity.machine_id')
             ->select('m.terminal_code', 'm.type', 's.merchant_name', 'b.code as branch_code', 'b.name as branch')
             ->selectRaw('COALESCE(activity.qty, 0) as qty, COALESCE(activity.total, 0) as total')

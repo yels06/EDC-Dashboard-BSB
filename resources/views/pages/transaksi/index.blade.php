@@ -1,6 +1,9 @@
 @extends('layouts.app')
 @section('title', 'Monitoring Transaksi')
 @section('subtitle', 'Cari terminal atau merchant dan periksa baris transaksi dari setiap kanal.')
+@section('actions')
+    <x-dashboard-back :filter="$filter"/>
+@endsection
 @section('content')
     <x-period-filter :filter="$filter" :branches="$branches" :search="true"/>
     <div class="stats stats-compact" aria-label="Ringkasan transaksi hasil filter">

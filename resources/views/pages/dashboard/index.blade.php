@@ -20,7 +20,7 @@
             </span>
         </div>
     @endif
-    <x-stats :summary="$summary"/>
+    <x-stats :summary="$summary" :filter="$filter"/>
     @if (isset($summary['machineTypes']) && $summary['machineTypes']->isNotEmpty())
         <p class="footnote" style="margin-top:-8px;">
             Populasi mesin:

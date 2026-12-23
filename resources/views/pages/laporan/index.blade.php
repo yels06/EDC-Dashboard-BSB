@@ -57,6 +57,7 @@
     <section id="rekap-harian" class="panel report-section">
         <div class="section-title">
             <h2>Rekap harian</h2>
+            <x-dashboard-back :filter="$filter"/>
             <div class="actions">
                 <x-badge>{{ $dailySummary->total() }} hari bertransaksi</x-badge>
             </div>

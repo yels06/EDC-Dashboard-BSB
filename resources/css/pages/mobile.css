@@ -1,0 +1,253 @@
+.mobile-nav,
+.period-toggle,
+.topbar .brand,
+.sidebar-head .identity,
+#sidebar nav a.mobile-extra {
+    display: none;
+}
+
+@media screen and (max-width: 1023px) {
+    .menu-open .skip { display: none; }
+    .workspace .workarea {
+        padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+    }
+    .workspace #sidebar { padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); }
+    .topbar.bsb-topbar { padding-top: env(safe-area-inset-top); }
+}
+
+@media screen and (max-width: 720px) {
+    :root { --nav-height: calc(66px + env(safe-area-inset-bottom, 0px)); }
+    :root:has(.mobile-nav) { scroll-padding-bottom: calc(var(--nav-height) + 12px); }
+    .workspace .workarea {
+        padding-bottom: var(--nav-height);
+    }
+    .mobile-nav {
+        position: fixed;
+        inset: auto 0 0;
+        z-index: 40;
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(0, 1fr);
+        min-height: var(--nav-height);
+        padding: 4px env(safe-area-inset-right) calc(5px + env(safe-area-inset-bottom)) env(safe-area-inset-left);
+        border-top: 1px solid var(--line);
+        background: white;
+        box-shadow: 0 -4px 18px #103a680d;
+    }
+    .mobile-nav > :is(a, button) {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        border-radius: 10px;
+        color: #526986;
+        font-size: clamp(11px, 3vw, 12px);
+        font-weight: 600;
+        line-height: 1.3;
+        outline-offset: -3px;
+    }
+    /* Sisakan ruang untuk ikon sebelum Lucide dimuat. */
+    .workspace i[data-icon] {
+        display: inline-block;
+        flex: none;
+        width: 18px;
+        height: 18px;
+    }
+    .workspace .stat i[data-icon] { width: 28px; height: 28px; }
+    .workspace .fresh i[data-icon] { width: 15px; }
+    .workspace .mobile-nav :is(i[data-icon], svg.lucide) {
+        width: 48px;
+        height: 30px;
+        padding: 4px 13px;
+        border-radius: 18px;
+    }
+    .mobile-nav:not(:has([data-pending])) [aria-current],
+    .mobile-nav:not(:has([aria-current], [data-pending])) button,
+    .mobile-nav :is([aria-expanded="true"], [data-pending]) {
+        color: #005bb9;
+    }
+    .mobile-nav:not(:has([data-pending])) [aria-current] svg,
+    .mobile-nav:not(:has([aria-current], [data-pending])) button svg,
+    .mobile-nav :active svg,
+    .mobile-nav :is([aria-expanded="true"], [data-pending]) svg {
+        background: #deeeff;
+    }
+
+    /* Identitas lengkap tersedia di panel Menu. */
+    .bsb-topbar .menu-switch, .bsb-topbar .identity > div:last-child { display: none; }
+    .bsb-topbar .brand { display: flex; width: clamp(98px, 30vw, 134px); }
+    .bsb-topbar .bsb-topbar-watermark { opacity: .45; margin-inline: 0; }
+    .topbar .brand .bsb-brand-logo { filter: none; margin: 0; }
+    .bsb-topbar .button.compact svg { display: block; }
+    .bsb-topbar .profile a + .identity { border-left: none; padding-left: 0; }
+
+    /* Gunakan kembali sidebar sebagai panel yang muncul dari bawah. */
+    .workspace #sidebar {
+        inset: auto 0 0;
+        width: 100%;
+        max-height: 88dvh;
+        transform: translateY(100%);
+        overscroll-behavior: contain;
+        background: white;
+        color: var(--ink);
+        border-radius: 22px 22px 0 0;
+        padding-bottom: env(safe-area-inset-bottom);
+    }
+    .workspace.menu-open #sidebar { transform: none; }
+    #sidebar .bsb-sidebar-brand, #sidebar .nav-section, #sidebar nav a[data-mobile-tab] { display: none; }
+    #sidebar .sidebar-head {
+        padding: 18px 20px;
+        border-bottom-color: var(--line);
+        margin-bottom: 8px;
+    }
+    #sidebar .identity { display: flex; min-width: 0; gap: 12px; overflow-wrap: anywhere; }
+    #sidebar .avatar { flex-shrink: 0; }
+    #sidebar .sidebar-head .menu-switch {
+        width: 44px;
+        min-height: 44px;
+        color: var(--ink);
+        background: #f0f6fc;
+        border: 0;
+        border-radius: 50%;
+    }
+    #sidebar nav a.mobile-extra { display: flex; }
+    #sidebar nav a:not([aria-current]) { color: var(--ink); }
+    #sidebar nav a:not([aria-current]) svg { color: var(--blue); }
+    #sidebar nav a:not([aria-current]):active, #sidebar .sign-out:active { background: #eef6ff; }
+    #sidebar .side-bottom { padding: 0 14px 10px; }
+    #sidebar .demo-flag { color: var(--sub); border-bottom-color: var(--line); }
+    #sidebar .sign-out { color: #b32835; }
+    #sidebar :focus-visible { outline-color: #0877d7; }
+
+    .workspace .heading { gap: 6px; }
+    .workspace .heading > div, .workspace .section-title > div { min-width: 0; }
+    .workspace .heading .actions:empty { display: none; }
+    .workspace .heading > .admin-actions { width: 100%; margin-top: 5px; }
+    .workspace .heading .button { padding-inline: 10px; }
+    .workspace .dashboard-back { min-height: 44px; }
+    .workspace .heading .dashboard-back { order: -1; }
+    .workspace .panel { border-radius: 14px; }
+    .section-title:has(.per-page-form) {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 4px 10px;
+    }
+    .section-title:has(.per-page-form) .actions { display: contents; }
+    .section-title .per-page-form { grid-column: 2; grid-row: 1; }
+    .section-title .actions:has(.per-page-form) .muted { grid-row: 2; grid-column: 1 / -1; }
+    .section-title .per-page-control span:first-child { display: none; }
+    .section-title .per-page-control select { min-width: 62px; }
+    @media (scripting: enabled) {
+        .period-toggle { display: flex; }
+        .period-toggle[aria-expanded="false"] + .filter { display: none; }
+    }
+    .period-toggle {
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        min-height: 50px;
+        padding: 10px 14px;
+        color: var(--blue);
+        font-weight: 650;
+        outline-offset: -3px;
+    }
+    .period-summary {
+        flex: 1;
+        min-width: 0;
+        color: var(--ink);
+        font-size: .9rem;
+        font-weight: 580;
+        text-align: right;
+    }
+    .period-summary small {
+        display: block;
+        color: var(--sub);
+        font-size: .85rem;
+        overflow-wrap: anywhere;
+    }
+    .period-toggle[aria-expanded="true"] { border-bottom: 1px solid var(--line); }
+    .period-toggle[aria-expanded="true"] svg:last-child { transform: rotate(180deg); }
+    .workspace .button, .workspace .report-sections a { min-height: 44px; }
+    .filter label:has(select[name="activity"]) { grid-column: 1 / -1; }
+    .workspace :is(input, select):not([type="checkbox"], [type="radio"]) {
+        min-height: 44px;
+        font-size: 16px;
+    }
+    .workspace .stat.lilac { flex-wrap: wrap; }
+    .workspace .stat.lilac strong { max-width: 100%; }
+    .workspace .report-sections { gap: 6px; }
+    .workspace .report-sections a {
+        flex: 1;
+        justify-content: center;
+        padding: 6px 4px;
+        text-align: center;
+        font-size: .85rem;
+    }
+    .workspace .table-wrap {
+        overscroll-behavior-x: contain;
+        background:
+            linear-gradient(to left, white 50%, transparent) right / 34px 100% no-repeat local,
+            linear-gradient(to left, #184a841a, transparent) right / 16px 100% no-repeat scroll;
+    }
+    .workspace :is(th, td) { padding: 12px; }
+    /* Data utama di kiri dan nilai/status di kanan, tanpa menggulir tabel ke samping. */
+    .workspace :is(.transaction-list, .activity-list) { background: white; }
+    :is(.transaction-list, .activity-list) :is(table, tbody) { display: block; }
+    :is(.transaction-list, .activity-list) thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+    :is(.transaction-list, .activity-list) tbody tr {
+        display: grid;
+        grid-template-columns: fit-content(30%) minmax(0, 1fr) fit-content(46%);
+        align-items: center;
+        gap: 3px 8px;
+        padding: 13px 15px;
+        border-top: 1px solid var(--line);
+    }
+    :is(.transaction-list, .activity-list) tbody td {
+        padding: 0;
+        border: 0;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        font-size: .88rem;
+    }
+    :is(.transaction-list, .activity-list) td.empty { grid-column: 1 / -1; text-align: center; }
+    .transaction-list td:nth-child(3), .activity-list td:nth-child(4) {
+        grid-area: 1 / 1 / 2 / 3;
+        color: var(--ink);
+        font-size: 1rem;
+        font-weight: 650;
+    }
+    :is(.transaction-list, .activity-list) tbody td:nth-child(6) {
+        grid-area: 1 / 3;
+        color: var(--ink);
+        font-size: 1rem;
+    }
+    :is(.transaction-list, .activity-list) td:nth-child(5) { grid-area: 2 / 3 / 4; text-align: right; }
+    .activity-list td:nth-child(5)::after { content: " transaksi"; }
+    .transaction-list td:first-child:not(.empty), .activity-list td:nth-child(3) {
+        grid-area: 3 / 1 / 4 / 3;
+        color: var(--sub);
+    }
+    .workspace .panel > nav[role="navigation"] :is(a, [aria-disabled="true"] > span, [aria-current="page"] > span) {
+        min-height: 42px;
+    }
+}
+
+@media screen and (max-width: 405px) {
+    .workspace .stat { padding: 11px 10px; }
+    .workspace .breakdown { gap: 12px; padding-inline: 12px; }
+    .workspace .channel-ring { --diameter: 104px; }
+    .workspace .breakdown li { gap: 5px; }
+    .workspace .report-sections a { font-size: .8rem; }
+    .workspace .heading .actions .button { padding-inline: 6px; gap: 5px; }
+}
+
+@media screen and (max-width: 359px) {
+    .bsb-topbar .bsb-topbar-watermark { display: none; }
+}

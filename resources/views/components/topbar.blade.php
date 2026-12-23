@@ -1,7 +1,8 @@
 <header class="topbar bsb-topbar">
-    <button class="menu-switch" type="button" aria-label="Buka menu" aria-expanded="false" aria-controls="sidebar" id="toggle">
+    <button class="menu-switch" type="button" aria-label="Buka menu" aria-expanded="false" aria-controls="sidebar" data-open-menu>
         <i data-icon="PanelLeftOpen"></i>
     </button>
+    <x-brand />
     <div class="product"><b>E-Channel</b><span>/</span> EDC &amp; Mini ATM</div>
     <img src="{{ asset('images/ampera-panorama.svg') }}" class="bsb-topbar-watermark" alt="" aria-hidden="true">
     <div class="profile">
@@ -10,9 +11,6 @@
         @elsecan('imports.history')
             <a class="button compact" href="{{ route('impor.history') }}"><i data-icon="Database"></i> Riwayat<span> impor</span></a>
         @endcan
-        <div class="identity">
-            <div class="avatar">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</div>
-            <div><b>{{ auth()->user()->name }}</b><small>{{ auth()->user()->getRoleNames()->first() }}</small></div>
-        </div>
+        <x-account-identity />
     </div>
 </header>

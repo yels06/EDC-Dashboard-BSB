@@ -18,6 +18,9 @@ class MonitoringController
         $perPage = $request->perPage();
         $account = $request->user();
         $summary = $data->summary($account, $filter);
+        if ($page === 'dashboard' || $page === 'merchant') {
+            $summary['merchantCount'] = $data->merchantCount($account, $filter);
+        }
         $branches = $data->branches($account);
 
         if ($page === 'laporan') {
@@ -36,6 +39,9 @@ class MonitoringController
             'dashboard' => $data->transactions($account, $filter)->limit(5)->get(),
             'transaksi' => $data->transactions($account, $filter)->paginate($perPage)->withQueryString(),
             'status-edc' => $data->machines($account, $filter)
+                ->when($filter['activity'] ?? null, fn ($query, $activity) => $activity === 'active'
+                    ? $query->whereNotNull('activity.machine_id')
+                    : $query->whereNull('activity.machine_id'))
                 ->reorder()
                 ->orderByRaw('COALESCE(activity.qty, 0) DESC')
                 ->orderBy('m.terminal_code')

@@ -16,7 +16,7 @@
         <div class="px-5">
             <p class="notice"><i data-icon="Info"></i>Untuk data baru, unggah master mesin dan konfirmasi publikasi hingga berstatus Terbit. Setelah itu, unggah dan publikasikan transaksi.</p>
         </div>
-        <form class="admin-form" action="{{ route('impor.store') }}" method="post" enctype="multipart/form-data">
+        <form id="import-upload" class="admin-form" action="{{ route('impor.store') }}" method="post" enctype="multipart/form-data">
             @csrf
             <label>Jenis data
                 <select name="source" required>
@@ -37,11 +37,29 @@
                 <input type="file" name="file" accept=".csv,.xlsx" required aria-describedby="batas-unggah">
             </label>
             <div class="admin-actions admin-wide">
-                <button class="button primary" type="submit"><i data-icon="CloudUpload"></i>Periksa dan pratinjau</button>
+                <button class="button primary" type="submit" aria-haspopup="dialog" aria-controls="import-dialog"><i data-icon="CloudUpload"></i>Periksa dan pratinjau</button>
                 <p class="muted" id="batas-unggah">Maksimal {{ number_format(config('imports.max_rows'), 0, ',', '.') }} baris data per berkas. Jangan unggah data bank asli.</p>
             </div>
         </form>
     </section>
+
+    <dialog id="import-dialog" class="import-dialog" aria-labelledby="import-title" aria-describedby="import-file">
+        <div class="import-heading">
+            <div>
+                <h2 id="import-title">Pratinjau impor</h2>
+                <p id="import-file" class="muted wrap-anywhere"></p>
+            </div>
+            <form method="dialog">
+                <button class="button" type="submit" aria-label="Tutup pratinjau" autofocus><i data-icon="X"></i></button>
+            </form>
+        </div>
+        <div class="import-result" aria-live="polite"></div>
+        <div class="import-actions">
+            <form method="dialog">
+                <button class="button" type="submit">Tutup</button>
+            </form>
+        </div>
+    </dialog>
 
     <section class="panel">
         <div class="section-title"><h2>Format dan contoh data</h2><x-badge tone="lilac">XLSX dan CSV</x-badge></div>
