@@ -327,6 +327,15 @@ footer,
 .button.primary:hover {
     background: #075bb5;
 }
+.button.danger {
+    background: #bc2533;
+    border-color: #bc2533;
+    color: white;
+}
+.button.danger:hover {
+    background: #991b2b;
+    border-color: #991b2b;
+}
 .button.compact span {
     margin-left: -0.25em;
 }
@@ -668,6 +677,9 @@ footer span {
 }
 
 /* Laporan dan interaksi komponen bersama. */
+.report-controls {
+    justify-content: space-between;
+}
 .report-sections {
     display: flex;
     flex-wrap: wrap;

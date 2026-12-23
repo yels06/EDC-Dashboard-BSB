@@ -22,4 +22,5 @@
         <td>Rp{{ number_format($summary['total'], 0, ',', '.') }}</td>
     </tr>
 </x-data-table>
+{{ $slot }}
 <p class="report-note">Mesin yang berpindah cabang dapat muncul pada lebih dari satu cabang. Total mesin menghitung terminal unik; nominal dan baris transaksi mengikuti cabang pada saat transaksi.</p>
