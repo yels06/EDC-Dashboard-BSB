@@ -13,11 +13,42 @@
 .admin-form input:is([type="checkbox"], [type="radio"]) { width: 18px; height: 18px; accent-color: var(--blue); }
 .admin-wide { grid-column: 1 / -1; }
 .admin-actions, .admin-nav { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+td:last-child > .admin-actions { justify-content: flex-end; }
 .admin-nav a { font-size: .92rem; font-weight: 650; }
 .admin-nav a:not(.button) { color: var(--blue); padding: 8px 12px; border-radius: 8px; }
 .admin-nav a:not(.button):is(:hover, [aria-current="page"]) { background: #dcebfc; color: #004d99; }
+.branch-danger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding: 0 22px 22px;
+}
+.button.branch-delete { color: white; background: #bc2533; border-color: #bc2533; }
+.button.branch-delete:hover { background: #991b2b; border-color: #991b2b; }
+.branch-dialog {
+    width: min(420px, calc(100% - 32px));
+    margin: auto;
+    padding: 24px;
+    color: var(--ink);
+    font-weight: 400;
+    background: white;
+    border: 1px solid #dbe9f7;
+    border-radius: 16px;
+    box-shadow: 0 20px 60px #102e5640;
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+.branch-dialog::backdrop { background: #0c254e80; }
+.branch-dialog h2 { font-size: 1.2rem; font-weight: 700; }
+.branch-dialog p { margin-top: 10px; }
+.branch-dialog .branch-identity { font-weight: 650; color: var(--blue); }
+.branch-dialog .admin-actions { margin-top: 22px; justify-content: flex-end; }
 @media (max-width: 720px) {
     .admin-form { padding: 15px; gap: 12px; }
+    .branch-danger { padding: 0 15px 15px; gap: 12px; }
     .admin-nav { gap: 6px; }
     .admin-actions > .button { flex: 1 1 auto; }
 }

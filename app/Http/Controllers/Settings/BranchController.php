@@ -15,7 +15,7 @@ class BranchController
 
     public function index(): View
     {
-        $branches = Branch::orderBy('code')->paginate(10);
+        $branches = Branch::withUsage()->orderBy('code')->paginate(10);
 
         return view('pages.pengaturan.branches', compact('branches'));
     }
@@ -25,8 +25,10 @@ class BranchController
         return view('pages.pengaturan.branch', ['branch' => new Branch()]);
     }
 
-    public function edit(Branch $branch): View
+    public function edit(string $branch): View
     {
+        $branch = Branch::withUsage()->findOrFail($branch);
+
         return view('pages.pengaturan.branch', compact('branch'));
     }
 
@@ -46,7 +48,8 @@ class BranchController
 
     public function destroy(Request $request, Branch $branch): RedirectResponse
     {
-        $this->settings->deleteBranch($request->user(), $branch);
+        $code = $request->input('confirm_code');
+        $this->settings->deleteBranch($request->user(), $branch, is_string($code) ? $code : null);
 
         return to_route('pengaturan.cabang.index')->with('status', 'Cabang berhasil dihapus.');
     }

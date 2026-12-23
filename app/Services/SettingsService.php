@@ -125,17 +125,20 @@ class SettingsService
         });
     }
 
-    public function deleteBranch(User $actor, Branch $target): void
+    public function deleteBranch(User $actor, Branch $target, ?string $confirmedCode): void
     {
-        $this->change($actor, function () use ($actor, $target) {
-            $branch = Branch::lockForUpdate()->findOrFail($target->id);
-            // FK users.branch_id memakai nullOnDelete, jadi periksa sebelum penghapusan.
-            foreach (['users', 'machine_snapshots', 'import_batch_branches'] as $table) {
-                if (DB::table($table)->where('branch_id', $branch->id)->lockForUpdate()->first(['branch_id'])) {
-                    throw ValidationException::withMessages([
-                        'branch' => 'Cabang masih terkait akun, penempatan mesin, atau riwayat impor dan tidak dapat dihapus.',
-                    ]);
-                }
+        $this->change($actor, function () use ($actor, $target, $confirmedCode) {
+            // Periksa kembali bersama kunci cabang karena relasi bisa berubah sesudah dialog dibuka.
+            $branch = Branch::lockForUpdate()->findOrFail($target->id)->loadUsageForUpdate();
+            if ($branch->hasUsage()) {
+                throw ValidationException::withMessages([
+                    'branch' => "Cabang {$branch->code} tidak dapat dihapus. Masih terkait dengan {$branch->usageSummary()}.",
+                ]);
+            }
+            if ($confirmedCode !== $branch->code) {
+                throw ValidationException::withMessages([
+                    'branch' => 'Muat ulang halaman dan konfirmasikan kode cabang yang akan dihapus.',
+                ]);
             }
             $branch->delete();
             AuditLog::record('branch.deleted', $actor->id, 'branch', $branch->id);
