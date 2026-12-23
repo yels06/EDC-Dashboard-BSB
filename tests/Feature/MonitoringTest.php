@@ -44,8 +44,9 @@ class MonitoringTest extends TestCase
     {
         DB::table('machines')->where('terminal_code', 'T01')->update(['terminal_code' => '0007']);
         DB::table('transactions')->where('nominal', 15000)->update(['nominal' => 0]);
-        $this->actingAs($this->account('Monitoring'))->get('/transaksi?q=0007')
-            ->assertOk()->assertSee('0007')->assertSee('Rp0')->assertSee('Rp25.000')->assertSee('2 baris transaksi');
+        $response = $this->actingAs($this->account('Monitoring'))->get('/transaksi?q=0007')
+            ->assertOk()->assertSee('0007')->assertSee('Rp0')->assertSee('Rp25.000');
+        $this->assertSame(2, $response->viewData('summary')['qty']);
     }
 
     public function test_filtered_csv_and_excel_have_the_same_totals(): void
@@ -106,24 +107,24 @@ class MonitoringTest extends TestCase
     {
         $this->actingAs($this->account('Monitoring'));
 
-        $this->get('/transaksi?q=%25')
+        $this->assertSame(0, $this->get('/transaksi?q=%25')
             ->assertOk()
-            ->assertSee('0 baris transaksi')
-            ->assertDontSee('T01');
+            ->assertDontSee('T01')
+            ->viewData('summary')['qty']);
 
-        $this->get('/transaksi?q=T_1')
+        $this->assertSame(0, $this->get('/transaksi?q=T_1')
             ->assertOk()
-            ->assertSee('0 baris transaksi')
-            ->assertDontSee('T01');
+            ->assertDontSee('T01')
+            ->viewData('summary')['qty']);
 
-        $this->get('/transaksi?q=%20T01%20')
+        $this->assertSame(2, $this->get('/transaksi?q=%20T01%20')
             ->assertOk()
-            ->assertSee('2 baris transaksi')
-            ->assertSee('T01');
+            ->assertSee('T01')
+            ->viewData('summary')['qty']);
 
-        $this->get('/transaksi?q=!')
+        $this->assertSame(0, $this->get('/transaksi?q=!')
             ->assertOk()
-            ->assertSee('0 baris transaksi');
+            ->viewData('summary')['qty']);
     }
 
     public function test_machine_branch_transfer_splits_activity_by_snapshot(): void
@@ -167,5 +168,74 @@ class MonitoringTest extends TestCase
         $this->assertSame('Toko Anggrek Pindah', $all->first()->merchant_name);
         $this->assertSame(3, (int) $all->first()->qty);
         $this->assertSame(70000, (int) $all->first()->total);
+    }
+
+    public function test_per_page_defaults_to_10_and_supports_30_and_50(): void
+    {
+        $now = ['created_at' => now(), 'updated_at' => now()];
+        $branchA = DB::table('branches')->where('code', 'A')->value('id');
+        $masterBatch = DB::table('import_batches')->where('reference', 'demo-master-01')->value('id');
+        $txBatch = DB::table('import_batches')->where('reference', 'demo-transaksi-01')->value('id');
+
+        $snapshots = [];
+        for ($i = 1; $i <= 52; $i++) {
+            $code = sprintf('M%03d', $i);
+            $machineId = DB::table('machines')->insertGetId([
+                'terminal_code' => $code, 'type' => 'EDC', ...$now,
+            ]);
+            $snapshots[] = DB::table('machine_snapshots')->insertGetId([
+                'machine_id' => $machineId, 'branch_id' => $branchA, 'import_batch_id' => $masterBatch,
+                'merchant_name' => "Merchant Uji {$i}", 'admin_status' => 'AKTIF',
+                'effective_from' => '2026-12-18', ...$now,
+            ]);
+        }
+
+        $txRows = [];
+        foreach ($snapshots as $idx => $snapshotId) {
+            $txRows[] = [
+                'machine_snapshot_id' => $snapshotId, 'import_batch_id' => $txBatch, 'source_row' => 100 + $idx,
+                'local_date' => '2026-12-18', 'local_time' => sprintf('10:%02d:00', $idx % 60),
+                'channel' => 'ON US', 'nominal' => 1000, ...$now,
+            ];
+        }
+        DB::table('transactions')->insert($txRows);
+
+        $this->actingAs($this->account('Administrator'));
+
+        foreach (['/transaksi', '/status-edc', '/merchant'] as $path) {
+            $default = $this->get($path)
+                ->assertOk()
+                ->assertSee('name="per_page"', false)
+                ->assertSee('<option value="10" selected>10</option>', false)
+                ->assertSee('<option value="30"', false)
+                ->assertSee('<option value="50"', false);
+            $this->assertSame(10, $default->viewData('perPage'));
+            $this->assertCount(10, $default->viewData('records')->items());
+            $this->assertSame(55, $default->viewData('records')->total());
+
+            $thirty = $this->get($path.'?branch=A&per_page=30')
+                ->assertOk()
+                ->assertSee('<option value="30" selected>30</option>', false)
+                ->assertSee('<input type="hidden" name="per_page" value="30">', false);
+            $this->assertSame(30, $thirty->viewData('perPage'));
+            $this->assertCount(30, $thirty->viewData('records')->items());
+            $this->assertStringContainsString('per_page=30', $thirty->viewData('records')->url(2));
+            $this->assertStringContainsString('branch=A', $thirty->viewData('records')->url(2));
+
+            $fifty = $this->get($path.'?per_page=50')
+                ->assertOk()
+                ->assertSee('<option value="50" selected>50</option>', false);
+            $this->assertSame(50, $fifty->viewData('perPage'));
+            $this->assertCount(50, $fifty->viewData('records')->items());
+        }
+
+        // Pastikan total nominal transaksi tetap menghitung seluruh hasil filter, bukan hanya 10 baris.
+        $summary = $this->get('/transaksi?per_page=10')->assertOk()->viewData('summary');
+        $this->assertSame(55, $summary['qty']);
+        $this->assertSame(152000, (int) $summary['total']);
+
+        // Nilai per_page di luar opsi 10/30/50 ditolak validasi.
+        $this->from('/transaksi')->get('/transaksi?per_page=25')->assertSessionHasErrors('per_page');
+        $this->from('/status-edc')->get('/status-edc?per_page=abc')->assertSessionHasErrors('per_page');
     }
 }

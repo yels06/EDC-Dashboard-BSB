@@ -32,6 +32,9 @@
             <input type="search" name="q" maxlength="80" value="{{ $filter['q'] ?? '' }}" placeholder="Kode atau nama">
         </label>
     @endif
+    @if (isset($filter['per_page']) && (int) $filter['per_page'] !== \App\Http\Requests\PeriodRequest::PER_PAGE_OPTIONS[0])
+        <input type="hidden" name="per_page" value="{{ (int) $filter['per_page'] }}">
+    @endif
     <div class="filter-actions">
         <button type="submit" class="button primary"><i data-icon="ListFilter"></i> Terapkan</button>
         <a href="{{ url()->current() }}" class="button">Reset</a>
