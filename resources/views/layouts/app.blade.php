@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     <title>@yield('title') · {{ config('app.name') }}</title>
     <style media="(prefers-reduced-motion: no-preference)">
@@ -10,7 +10,7 @@
             navigation: auto;
         }
     </style>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @include('layouts.assets')
 </head>
 <body class="workspace">
     <div class="page-progress" aria-hidden="true"></div>
@@ -31,6 +31,7 @@
             @yield('content')
         </main>
         <footer>Bank Sumsel Babel <span>·</span> E-Channel <span>·</span> Demo lokal dengan data sintetis</footer>
+        <x-mobile-nav />
     </div>
 </body>
 </html>

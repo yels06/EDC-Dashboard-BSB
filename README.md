@@ -26,10 +26,10 @@ Aplikasi web berbasis **Laravel** untuk memantau populasi terminal **EDC** dan *
 
 | Modul | URL | Fungsi Utama |
 | --- | --- | --- |
-| **Dashboard** | `/dashboard` | Menampilkan ringkasan KPI (populasi mesin, mesin bertransaksi/tanpa transaksi, jumlah baris dan total nominal), grafik nominal harian, distribusi kanal (`ON US`, `OFF US`, `MINI ATM`), catatan kualitas data, serta 5 transaksi terbaru. |
+| **Dashboard** | `/dashboard` | Menampilkan enam kartu ringkasan (total mesin, mesin bertransaksi, mesin tanpa transaksi, total merchant, baris transaksi, dan total nominal), grafik nominal harian, distribusi kanal (`ON US`, `OFF US`, `MINI ATM`), catatan kualitas data, serta 5 transaksi terbaru. Setiap kartu membuka halaman terkait jika akun memiliki akses. |
 | **Monitoring Transaksi** | `/transaksi` | Daftar detail transaksi yang dapat difilter berdasarkan rentang tanggal, cabang, kanal, dan kata kunci (kode terminal atau nama merchant). Total nominal dihitung dari seluruh hasil filter. |
 | **Status EDC** | `/status-edc` | Memantau aktivitas setiap terminal EDC dan Mini ATM dalam populasi periode terpilih untuk membedakan mesin yang bertransaksi dan yang tanpa transaksi. |
-| **Merchant** | `/merchant` | Menampilkan daftar nama merchant beserta kode terminal, jenis mesin, dan cabang penempatan berdasarkan data master aktif. |
+| **Merchant** | `/merchant` | Menampilkan jumlah nama merchant unik dan daftar terminal beserta jenis mesin dan cabang penempatan. Total merchant memakai nama pada penempatan terakhir setiap terminal dalam cakupan filter. Nama kosong diabaikan dan nama yang sama dihitung sekali meski digunakan oleh beberapa terminal. |
 | **Laporan, Ekspor & Cetak** | `/laporan` | Menyajikan rekap **harian**, **per cabang**, dan **per mesin** dari satu sumber kueri yang sama. Mendukung ekspor **CSV** (harian, cabang, mesin, atau detail), **XLSX** multi-sheet (4 lembar sekaligus), dan halaman **Cetak** (`/laporan/cetak`) sesuai filter aktif. |
 | **Impor Data** | `/impor` | Diakses lewat tombol di topbar. Mendukung unggah berkas **CSV/XLSX** sintetis (maks. `2 MiB` / `2.000` baris) untuk **master mesin** maupun **transaksi**, lengkap dengan validasi kolom, pratinjau sebelum terbit, riwayat batch (`/impor/riwayat`), serta tarik/pulihkan batch. |
 | **Pengaturan** | `/pengaturan` | Mengelola akun pengguna (tambah, ubah, reset kata sandi, aktif/nonaktif dengan pemutusan sesi), mengelola cabang (kode dan nama), mengatur cakupan akses cabang tiap akun, serta meninjau log aktivitas (`/pengaturan/aktivitas`). |

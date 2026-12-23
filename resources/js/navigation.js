@@ -4,8 +4,10 @@ export function installNavigationFeedback(closeMenu) {
     const status = document.querySelector('#page-status');
     if (!main || !status) return;
 
-    let delay, expiry;
+    let delay, expiry, pendingTab;
     function clear() {
+        pendingTab?.removeAttribute('data-pending');
+        pendingTab = null;
         window.clearTimeout(delay);
         window.clearTimeout(expiry);
         document.body.classList.remove('page-pending');
@@ -13,8 +15,12 @@ export function installNavigationFeedback(closeMenu) {
         status.textContent = '';
     }
 
-    function start(message) {
+    function start(message, tab) {
         clear();
+        if (tab) {
+            pendingTab = tab;
+            tab.setAttribute('data-pending', '');
+        }
         if (document.body.classList.contains('menu-open')) closeMenu(false);
         delay = window.setTimeout(() => {
             document.body.classList.add('page-pending');
@@ -26,18 +32,20 @@ export function installNavigationFeedback(closeMenu) {
         expiry = window.setTimeout(clear, 15000);
     }
 
-    const internalLinks = '#sidebar nav a, .topbar a, #main a.link, #main a.button, #main nav a';
+    const menuLinks = '#sidebar nav a, .mobile-nav a';
+    const internalLinks = menuLinks + ', .topbar a, #main a.link, #main a.button, #main a.stat, #main nav a';
     window.addEventListener('click', event => {
         if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey ||
             event.shiftKey || event.altKey) return;
 
         const link = event.target.closest?.(internalLinks);
         if (!link || !link.href || link.hasAttribute('download') || link.hasAttribute('data-no-loading') ||
-            (link.target && link.target !== '_self') || link.origin !== location.origin || link.hash ||
+            (link.target && link.target !== '_self') || link.origin !== location.origin ||
+            (link.hash && link.pathname === location.pathname && link.search === location.search) ||
             link.getAttribute('href').startsWith('#') || link.href === location.href) return;
 
-        const page = link.closest('#sidebar nav') ? link.textContent.trim() : 'halaman';
-        start('Memuat ' + page + '…');
+        const page = link.matches(menuLinks) ? link.textContent.trim() : 'halaman';
+        start('Memuat ' + page + '…', link.matches('.mobile-nav a') ? link : null);
     });
 
     window.addEventListener('submit', event => {

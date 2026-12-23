@@ -6,6 +6,7 @@
 @import "./pages/print.css";
 @import "./pages/navigation.css";
 @import "./pages/monitoring.css";
+@import "./pages/mobile.css";
 @source "../views";
 @source "../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php";
 
@@ -13,11 +14,41 @@
     font-family: Inter;
     font-style: normal;
     font-weight: 100 900;
-    font-display: swap;
+    /* Pertahankan font yang sudah tampil jika unduhan Inter terlambat. */
+    font-display: optional;
     src: url("@fontsource-variable/inter/files/inter-latin-wght-normal.woff2")
         format("woff2");
 }
+/* Samakan lebar rata-rata teks isi, label, dan judul dengan Inter. */
+@font-face {
+    font-family: "Inter Fallback";
+    src: local("Arial"), local("ArialMT"), local("Roboto Regular"), local("Roboto-Regular");
+    font-weight: 100 549;
+    size-adjust: 106%;
+    ascent-override: 91.5%;
+    descent-override: 22.7%;
+    line-gap-override: 0%;
+}
+@font-face {
+    font-family: "Inter Fallback";
+    src: local("Arial Bold"), local("Arial-BoldMT"), local("Roboto Bold"), local("Roboto-Bold");
+    font-weight: 550 699;
+    size-adjust: 100.5%;
+    ascent-override: 96.5%;
+    descent-override: 23.9%;
+    line-gap-override: 0%;
+}
+@font-face {
+    font-family: "Inter Fallback";
+    src: local("Arial Bold"), local("Arial-BoldMT"), local("Roboto Bold"), local("Roboto-Bold");
+    font-weight: 700 900;
+    size-adjust: 103.5%;
+    ascent-override: 93.7%;
+    descent-override: 23.2%;
+    line-gap-override: 0%;
+}
 :root {
+    --font-ui: Inter, "Inter Fallback", system-ui, sans-serif;
     --ink: #102e56;
     --sub: #5b718e;
     --line: #dce8f5;
@@ -25,10 +56,9 @@
     --shadow: 0 6px 20px rgba(21, 75, 134, 0.045);
     --gutter: clamp(18px, 2.15vw, 40px);
     --side: 246px;
-    font:
-        14px/1.55 Inter,
-        system-ui,
-        sans-serif;
+    font: 14px/1.55 var(--font-ui);
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
     color: var(--ink);
     background: #edf5fc;
 }
@@ -150,7 +180,7 @@ footer,
     color: #e0efff;
     border-radius: 11px;
     font-size: 0.95rem;
-    font-weight: 530;
+    font-weight: 600;
     margin-bottom: 5px;
 }
 #sidebar nav a:hover,
@@ -160,7 +190,6 @@ footer,
 #sidebar nav a[aria-current] {
     background: linear-gradient(115deg, #0a7ffa, #06a7eb);
     color: white;
-    font-weight: 690;
     box-shadow: 0 6px 18px #032b5a36;
 }
 #sidebar :focus-visible {
@@ -327,6 +356,15 @@ footer,
 .button.primary:hover {
     background: #075bb5;
 }
+.button.danger {
+    background: #bc2533;
+    border-color: #bc2533;
+    color: white;
+}
+.button.danger:hover {
+    background: #991b2b;
+    border-color: #991b2b;
+}
 .button.compact span {
     margin-left: -0.25em;
 }
@@ -360,9 +398,7 @@ select {
     min-width: 0;
     height: 40px;
     background: #fcfdff;
-    font:
-        500 0.91rem Inter,
-        sans-serif;
+    font: 500 0.91rem var(--font-ui);
     padding: 0 10px;
 }
 input::placeholder {
@@ -651,23 +687,17 @@ footer span {
     :root {
         --gutter: 12px;
     }
-    .identity b {
-        display: none;
-    }
-    .identity small {
-        font-size: 0.88rem;
-    }
 }
 @media (max-width: 359px) {
     .filter {
         grid-template-columns: minmax(0, 1fr);
     }
-    .identity .avatar {
-        display: none;
-    }
 }
 
 /* Laporan dan interaksi komponen bersama. */
+.report-controls {
+    justify-content: space-between;
+}
 .report-sections {
     display: flex;
     flex-wrap: wrap;

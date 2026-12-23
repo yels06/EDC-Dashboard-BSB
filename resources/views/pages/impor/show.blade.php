@@ -27,7 +27,7 @@
 
     @if ($batch->status === 'rejected')
         @if ($batch->source === 'transaksi' && collect($issues)->contains(fn ($issue) => $issue['column'] === 'CABANG' && str_starts_with($issue['reason'], 'Kode cabang belum terdaftar.')))
-            <div class="notice error" role="alert">
+            <div class="notice error" role="alert" data-import-result>
                 <i data-icon="Info"></i>
                 <div>
                     <strong>Kode kantor belum tersedia untuk impor transaksi.</strong>
@@ -38,12 +38,12 @@
                 </div>
             </div>
         @else
-            <p class="notice error" role="alert">Batch ditolak. Perbaiki berkas sesuai hasil pemeriksaan, lalu unggah kembali. Rekap belum berubah.</p>
+            <p class="notice error" role="alert" data-import-result>Batch ditolak. Perbaiki berkas sesuai hasil pemeriksaan, lalu unggah kembali. Rekap belum berubah.</p>
         @endif
     @elseif ($batch->status === 'preview' && ! $sample)
-        <p class="notice error" role="alert">Pratinjau tidak tersedia. Berkas sumber mungkin berubah atau tidak dapat dibaca. Unggah kembali berkas untuk melanjutkan.</p>
+        <p class="notice error" role="alert" data-import-result>Pratinjau tidak tersedia. Berkas sumber mungkin berubah atau tidak dapat dibaca. Unggah kembali berkas untuk melanjutkan.</p>
     @elseif ($batch->status === 'preview')
-        <p class="notice">
+        <p class="notice" data-import-result>
             <i data-icon="Info"></i>
             @if ($batch->source === 'master')
                 Master telah lolos pemeriksaan dan menunggu publikasi. Konfirmasi publikasi agar mesin dan kode kantor tersedia untuk impor transaksi.
@@ -54,7 +54,7 @@
     @endif
 
     @if ($issues)
-        <section class="panel">
+        <section class="panel" data-import-result>
             <div class="section-title">
                 <h2>Hasil pemeriksaan</h2>
                 <span class="muted">{{ count($issues) }} dari {{ $batch->error_count }} kesalahan</span>
@@ -73,7 +73,7 @@
     @endif
 
     @if ($batch->status === 'preview' && ! empty($newBranches))
-        <details class="panel p-5">
+        <details class="panel p-5" data-import-result>
             <summary class="cursor-pointer font-semibold">{{ count($newBranches) }} kode kantor baru akan didaftarkan saat publikasi</summary>
             <p class="muted mt-2">Nama awal mengikuti kode kantor. Perbarui nama resminya melalui Pengaturan Cabang.</p>
             <p class="mt-2 wrap-anywhere">{{ implode(', ', $newBranches) }}</p>
@@ -81,7 +81,7 @@
     @endif
 
     @if ($canPublish && $sample && $batch->status === 'preview')
-        <form class="admin-actions" action="{{ route('impor.publish', $batch->id) }}" method="post">
+        <form class="admin-actions" action="{{ route('impor.publish', $batch->id) }}" method="post" data-import-publish>
             @csrf
             <button type="submit" class="button primary"><i data-icon="CircleCheck"></i>Konfirmasi dan publikasikan</button>
             <span class="muted">Semua {{ $batch->row_count }} baris dalam batch ini akan dipublikasikan.</span>
@@ -90,7 +90,7 @@
 
     @if ($sample)
         @php($columns = $columns ?? config('imports.headers.'.$batch->source))
-        <section class="panel">
+        <section class="panel" data-import-result>
             <div class="section-title"><h2>Pratinjau data</h2><x-badge>{{ count($sample) }} baris contoh</x-badge></div>
             <x-data-table caption="Contoh data setelah normalisasi" :headers="['Lembar', 'Baris', ...array_keys($columns)]">
                 @foreach ($sample as $record)
