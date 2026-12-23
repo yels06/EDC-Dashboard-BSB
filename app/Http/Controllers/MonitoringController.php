@@ -19,7 +19,13 @@ class MonitoringController
         $records = match ($page) {
             'dashboard' => $data->transactions($account, $filter)->limit(5)->get(),
             'transaksi' => $data->transactions($account, $filter)->paginate($perPage)->withQueryString(),
-            'merchant', 'status-edc' => $data->machines($account, $filter)->paginate($perPage)->withQueryString(),
+            'status-edc' => $data->machines($account, $filter)
+                ->reorder()
+                ->orderByRaw('COALESCE(activity.qty, 0) DESC')
+                ->orderBy('m.terminal_code')
+                ->paginate($perPage)
+                ->withQueryString(),
+            'merchant' => $data->machines($account, $filter)->paginate($perPage)->withQueryString(),
             default => null,
         };
 

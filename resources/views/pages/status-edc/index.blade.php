@@ -27,7 +27,7 @@
                 </form>
             </div>
         </div>
-        <x-data-table caption="Status aktivitas terminal" :headers="['Terminal', 'Jenis', 'Cabang', 'Merchant', 'Baris', 'Aktivitas']">
+        <x-data-table caption="Status aktivitas terminal" :headers="['Terminal', 'Jenis', 'Cabang', 'Merchant', 'Qty', 'Aktivitas']">
             @forelse ($records as $machine)
                 <tr>
                     <td><strong>{{ $machine->terminal_code }}</strong></td><td>{{ $machine->type }}</td>

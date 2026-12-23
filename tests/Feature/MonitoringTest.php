@@ -238,4 +238,17 @@ class MonitoringTest extends TestCase
         $this->from('/transaksi')->get('/transaksi?per_page=25')->assertSessionHasErrors('per_page');
         $this->from('/status-edc')->get('/status-edc?per_page=abc')->assertSessionHasErrors('per_page');
     }
+
+    public function test_status_edc_lists_active_machines_before_inactive(): void
+    {
+        $this->actingAs($this->account('Administrator'));
+
+        // Pada 19 Des 2026 hanya T03 yang bertransaksi; T01 dan T02 tanpa transaksi.
+        $records = $this->get('/status-edc?start=2026-12-19&end=2026-12-19')
+            ->assertOk()
+            ->viewData('records')
+            ->items();
+
+        $this->assertSame(['T03', 'T01', 'T02'], array_column($records, 'terminal_code'));
+    }
 }
