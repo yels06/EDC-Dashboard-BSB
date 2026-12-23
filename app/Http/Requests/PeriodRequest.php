@@ -6,6 +6,8 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class PeriodRequest extends FormRequest
 {
+    public const PER_PAGE_OPTIONS = [10, 30, 50];
+
     protected function prepareForValidation(): void
     {
         // Pusatkan periode awal pada dua hari data sintetis AD02.
@@ -20,7 +22,13 @@ class PeriodRequest extends FormRequest
             'branch' => ['nullable', 'string', 'max:32'],
             'channel' => ['nullable', 'in:ON US,OFF US,MINI ATM'],
             'q' => ['nullable', 'string', 'max:80'],
+            'per_page' => ['nullable', 'integer', 'in:'.implode(',', self::PER_PAGE_OPTIONS)],
         ];
+    }
+
+    public function perPage(): int
+    {
+        return (int) ($this->validated('per_page') ?? self::PER_PAGE_OPTIONS[0]);
     }
 
     public function messages(): array
@@ -31,6 +39,8 @@ class PeriodRequest extends FormRequest
             'date_format' => 'Gunakan tanggal yang valid.',
             'channel.in' => 'Kanal yang dipilih tidak tersedia.',
             'q.max' => 'Gunakan paling banyak 80 karakter untuk pencarian.',
+            'per_page.integer' => 'Jumlah baris per halaman harus 10, 30, atau 50.',
+            'per_page.in' => 'Jumlah baris per halaman harus 10, 30, atau 50.',
         ];
     }
 }

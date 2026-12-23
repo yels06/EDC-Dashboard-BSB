@@ -1,0 +1,22 @@
+*   [33mbc50e86[m[33m ([m[1;31morigin/develop[m[33m)[m Merge pull request #2 from yels06/bagianDiel
+[31m|[m[32m\[m  
+[31m|[m *   [33m3795814[m[33m ([m[1;31morigin/bagianDiel[m[33m)[m Merge remote-tracking branch 'origin/develop' into bagianDiel
+[31m|[m [33m|[m[31m\[m  
+[31m|[m [33m|[m[31m/[m  
+[31m|[m[31m/[m[33m|[m   
+* [33m|[m   [33m1cec5e6[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mdevelop[m[33m)[m Merge pull request #1 from yels06/bagiansoni
+[35m|[m[36m\[m [33m\[m  
+[35m|[m * [33m|[m [33mc949ed9[m[33m ([m[1;31morigin/bagiansoni[m[33m, [m[1;32mbagiansoni[m[33m)[m feat: bagusin navigasi dan juga transisi tiap page
+[35m|[m * [33m|[m [33m7518140[m eat: tambah branding Ampera merah dan favicon BSB
+[35m|[m * [33m|[m [33m366ead6[m feat: refine dashboard reports and shared UI
+[35m|[m * [33m|[m [33m1025119[m feat: Add progress documentation and data structure adjustments for EDC project
+[35m|[m * [33m|[m [33mfb73582[m feat: implement navigation feedback and loading indicators for dashboard
+[35m|[m[35m/[m [33m/[m  
+[35m|[m * [33m14660d4[m chore: remove unused QRIS menu, route, permission, and placeholder view
+[35m|[m * [33m4e5b4b5[m style: soften pagination controls and avoid dark-mode clash
+[35m|[m * [33mb0a4183[m fix: escape LIKE wildcards and add monitoring edge-case tests
+[35m|[m[35m/[m  
+[35m|[m * [33m63a9917[m[33m ([m[1;31morigin/arif[m[33m)[m feat(arif): implement account management, branch access, validated imports, batch recovery and audit logging
+[35m|[m * [33m3a59157[m[33m ([m[1;31morigin/main[m[33m, [m[1;31morigin/HEAD[m[33m)[m ganti readme
+[35m|[m[35m/[m  
+* [33mec5e111[m[33m ([m[1;32mmain[m[33m)[m feat: initial Laravel setup, dashboard, authentication and role-based access control

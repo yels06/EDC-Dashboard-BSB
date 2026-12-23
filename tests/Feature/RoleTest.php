@@ -11,7 +11,7 @@ class RoleTest extends TestCase
 {
     public static function roles(): array
     {
-        $monitor = ['dashboard', 'transaksi', 'qris', 'status-edc'];
+        $monitor = ['dashboard', 'transaksi', 'status-edc'];
         $ops = [...$monitor, 'merchant', 'laporan'];
         return [
             'Administrator' => ['Administrator', [...$ops, 'pengaturan'], 'dashboard'],
@@ -31,7 +31,7 @@ class RoleTest extends TestCase
         $this->post('/login', ['email' => $account->email, 'password' => $password])
             ->assertRedirect(route($landing));
         $home = $this->get('/'.$landing)->assertOk();
-        $this->assertCount(7, config('menu'));
+        $this->assertCount(6, config('menu'));
         foreach (array_keys(config('menu')) as $page) {
             $allowed = in_array($page, $visible, true);
             $this->get('/'.$page)->assertStatus($allowed ? 200 : 403);

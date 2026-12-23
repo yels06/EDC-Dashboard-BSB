@@ -4,8 +4,30 @@
 @section('content')
     <x-period-filter :filter="$filter" :branches="$branches" :search="true"/>
     <section class="panel">
-        <div class="section-title"><h2>Aktivitas mesin</h2><span class="muted">{{ $summary['active'] }} dari {{ $summary['population'] }} mesin bertransaksi</span></div>
-        <x-data-table caption="Status aktivitas terminal" :headers="['Terminal', 'Jenis', 'Cabang', 'Merchant', 'Baris', 'Aktivitas']">
+        <div class="section-title">
+            <h2>Aktivitas mesin</h2>
+            <div class="actions">
+                <span class="muted">{{ $summary['active'] }} dari {{ $summary['population'] }} mesin bertransaksi</span>
+                <form method="get" action="{{ url()->current() }}" class="per-page-form" aria-label="Jumlah baris per halaman">
+                    @foreach (collect($filter)->except('per_page') as $key => $value)
+                        @if ($value !== null && $value !== '')
+                            <input type="hidden" name="{{ $key }}" value="{{ $value }}">
+                        @endif
+                    @endforeach
+                    <label class="per-page-control">
+                        <span>Tampilkan</span>
+                        <select name="per_page" aria-label="Jumlah data per halaman" onchange="this.form.submit()">
+                            @foreach (\App\Http\Requests\PeriodRequest::PER_PAGE_OPTIONS as $option)
+                                <option value="{{ $option }}" @selected($perPage === $option)>{{ $option }}</option>
+                            @endforeach
+                        </select>
+                        <span>baris</span>
+                    </label>
+                    <noscript><button type="submit" class="button">Terapkan</button></noscript>
+                </form>
+            </div>
+        </div>
+        <x-data-table caption="Status aktivitas terminal" :headers="['Terminal', 'Jenis', 'Cabang', 'Merchant', 'Qty', 'Aktivitas']">
             @forelse ($records as $machine)
                 <tr>
                     <td><strong>{{ $machine->terminal_code }}</strong></td><td>{{ $machine->type }}</td>

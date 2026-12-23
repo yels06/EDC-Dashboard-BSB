@@ -4,13 +4,15 @@
     <div class="icon-tile"><i data-icon="LockKeyhole"></i></div>
     <h2>Masuk ke E-Channel</h2>
     <p>Gunakan akun demo untuk melihat menu sesuai peranmu.</p>
-    @if ($errors->any())
+    @if (isset($wait))
+        <div class="notice error" role="alert">Terlalu banyak percobaan masuk. Coba lagi dalam {{ $wait }} detik.</div>
+    @elseif ($errors->any())
         <div class="notice error" role="alert">{{ $errors->first() }}</div>
     @endif
     <form method="post" action="{{ route('login.store') }}">
         @csrf
         <label>Email
-            <input type="email" name="email" placeholder="administrator@edc.test" value="{{ old('email') }}" required autocomplete="username">
+            <input type="email" name="email" placeholder="administrator@edc.test" value="{{ is_string(old('email')) ? old('email') : '' }}" required autocomplete="username">
         </label>
         <label>Kata sandi
             <span class="pass-field">

@@ -1,6 +1,6 @@
-@props(['summary'])
+@props(['summary', 'rows' => null])
 <x-data-table caption="Rekap harian" :headers="['Tanggal', 'Baris transaksi', 'Total nominal']">
-    @forelse ($summary['daily'] as $row)
+    @forelse ($rows ?? $summary['daily'] as $row)
         <tr>
             <td>{{ \Carbon\Carbon::parse($row->day)->translatedFormat('d F Y') }}</td>
             <td>{{ $row->qty }}</td>
@@ -11,3 +11,4 @@
     @endforelse
     <tr class="total"><td>Total</td><td>{{ $summary['qty'] }}</td><td>Rp{{ number_format($summary['total'], 0, ',', '.') }}</td></tr>
 </x-data-table>
+{{ $slot }}
