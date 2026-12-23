@@ -4,7 +4,6 @@ namespace Tests\Feature;
 
 use App\Models\Branch;
 use App\Models\User;
-use Dom\HTMLDocument;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -156,14 +155,11 @@ class SettingsTest extends TestCase
             $this->actingAs($actor)->get('/pengaturan')->assertOk()->assertSee('Hak akses per peran')
                 ->assertDontSee('Tambah pengguna')->assertDontSee('monitoring@edc.test');
             $this->get('/pengaturan/pengguna/tambah')->assertForbidden();
-            $this->get('/pengaturan/cabang')->assertForbidden();
             $this->get('/pengaturan/aktivitas')->assertForbidden();
             $this->post('/pengaturan/pengguna', $this->accountData())->assertForbidden();
             $this->put('/pengaturan/pengguna/'.$viewer->id, $this->accountData())->assertForbidden();
             $this->patch('/pengaturan/pengguna/'.$viewer->id.'/status', ['is_active' => 0])->assertForbidden();
             $this->patch('/pengaturan/pengguna/'.$viewer->id.'/kata-sandi', [])->assertForbidden();
-            $this->post('/pengaturan/cabang', [])->assertForbidden();
-            $this->delete('/pengaturan/cabang/'.Branch::first()->id)->assertForbidden();
         }
         $this->assertDatabaseCount('users', 4);
     }
@@ -181,99 +177,5 @@ class SettingsTest extends TestCase
         $this->get('/pengaturan?q=tes10@')->assertSee('tes10@edc.test')->assertDontSee('tes0@edc.test');
         $this->get('/pengaturan?status=nonaktif')->assertSee('Tidak ada pengguna');
         $this->get('/pengaturan?role=Admin')->assertSessionHasErrors('role');
-    }
-
-    public function test_branch_delete_dialog_is_available_on_list_and_edit_and_requires_current_code(): void
-    {
-        $this->actingAs($this->account('Administrator'));
-        $branch = Branch::create(['code' => '001', 'name' => 'Uji <Barat>']);
-        $path = '/pengaturan/cabang/'.$branch->id;
-        $this->get('/pengaturan/cabang/tambah')->assertOk()->assertDontSee('Hapus cabang');
-        foreach (['/pengaturan/cabang', $path.'/ubah'] as $page) {
-            $html = $this->get($page)->assertOk()->assertSee('Uji <Barat>')->assertDontSee('<Barat>', false);
-            $doc = HTMLDocument::createFromString($html->getContent(), LIBXML_NOERROR);
-            $id = 'hapus-cabang-'.$branch->id;
-            $open = $doc->querySelector('button.branch-delete[aria-controls="'.$id.'"]');
-            $this->assertNotNull($open);
-            $this->assertSame('button', $open->getAttribute('type'));
-            $this->assertFalse($open->hasAttribute('disabled'));
-            $dialog = $doc->querySelector('dialog#'.$id);
-            $this->assertNotNull($dialog);
-            $this->assertStringContainsString($branch->name, $dialog->textContent);
-            $this->assertNotNull($dialog->querySelector('button[autofocus]'));
-            $form = $dialog->querySelector('form[method="post"]');
-            $this->assertSame(url($path), $form->getAttribute('action'));
-            $this->assertNotNull($form->querySelector('input[name="_token"]'));
-            $this->assertNotNull($form->querySelector('input[name="_method"][value="DELETE"]'));
-            $this->assertNotNull($form->querySelector('button[name="confirm_code"][value="001"]'));
-        }
-
-        foreach ([[], ['confirm_code' => '1']] as $data) {
-            $this->delete($path, $data)->assertSessionHasErrors('branch');
-            $this->assertDatabaseHas('branches', ['id' => $branch->id]);
-        }
-        $branch->update(['code' => '002']);
-        $this->delete($path, ['confirm_code' => '001'])->assertSessionHasErrors('branch');
-        $this->assertDatabaseMissing('audit_logs', ['action' => 'branch.deleted', 'subject_id' => $branch->id]);
-    }
-
-    public function test_branch_deletion_explains_all_links_and_rechecks_them_on_submit(): void
-    {
-        $this->actingAs($this->account('Administrator'));
-        $branch = Branch::where('code', 'A')->firstOrFail();
-        $path = '/pengaturan/cabang/'.$branch->id;
-        $this->account('Viewer')->forceFill(['branch_id' => $branch->id, 'all_branches' => false, 'is_active' => false])->save();
-        $snapshot = DB::table('machine_snapshots')->where('branch_id', $branch->id)->first();
-        DB::table('machine_snapshots')->insert([
-            'machine_id' => $snapshot->machine_id, 'branch_id' => $branch->id,
-            'import_batch_id' => $snapshot->import_batch_id, 'effective_from' => '2025-01-01', 'effective_until' => '2025-12-31',
-        ]);
-        DB::table('import_batch_branches')->insert(['branch_id' => $branch->id, 'import_batch_id' => $snapshot->import_batch_id]);
-        foreach (['/pengaturan/cabang', $path.'/ubah'] as $page) {
-            $response = $this->get($page)->assertOk()->assertSee('1 akun, 2 mesin, 1 batch impor');
-            $doc = HTMLDocument::createFromString($response->getContent(), LIBXML_NOERROR);
-            $this->assertNull($doc->querySelector('form[action="'.url($path).'"] input[value="DELETE"]'));
-        }
-        $this->from($path.'/ubah')->delete($path, ['confirm_code' => 'A'])->assertSessionHasErrors([
-            'branch' => 'Cabang A tidak dapat dihapus. Masih terkait dengan 1 akun, 2 mesin, 1 batch impor.',
-        ]);
-        $this->assertDatabaseHas('branches', ['id' => $branch->id]);
-
-        $free = Branch::create(['code' => 'NEW', 'name' => 'Baru']);
-        $url = '/pengaturan/cabang/'.$free->id;
-        $this->get($url.'/ubah')->assertOk()->assertSee('Konfirmasi penghapusan');
-        DB::table('import_batch_branches')->insert(['branch_id' => $free->id, 'import_batch_id' => $snapshot->import_batch_id]);
-        $this->delete($url, ['confirm_code' => 'NEW'])->assertSessionHasErrors([
-            'branch' => 'Cabang NEW tidak dapat dihapus. Masih terkait dengan 0 akun, 0 mesin, 1 batch impor.',
-        ]);
-        $this->assertDatabaseHas('branches', ['id' => $free->id]);
-    }
-
-    public function test_branch_codes_are_unique_and_relations_block_deletion(): void
-    {
-        $this->actingAs($this->account('Administrator'))->get('/pengaturan/cabang')->assertOk()->assertSee('Cabang A');
-        $this->get('/pengaturan/cabang/tambah')->assertOk();
-        $this->post('/pengaturan/cabang', ['name' => 'Duplikat', 'code' => 'a'])->assertSessionHasErrors('code');
-        $this->post('/pengaturan/cabang', ['name' => 'Uji', 'code' => '001'])->assertRedirect('/pengaturan/cabang');
-        $branch = Branch::where('code', '001')->firstOrFail();
-        $path = '/pengaturan/cabang/'.$branch->id;
-        $this->get($path.'/ubah')->assertOk()->assertSee('001');
-        $this->put($path, ['name' => 'Cabang Uji', 'code' => '001'])->assertSessionHasNoErrors();
-        $this->assertSame('Cabang Uji', $branch->refresh()->name);
-        $this->put($path, ['name' => 'Duplikat', 'code' => 'B'])->assertSessionHasErrors('code');
-        $this->delete('/pengaturan/cabang/'.Branch::where('code', 'A')->value('id'), ['confirm_code' => 'A'])->assertSessionHasErrors('branch');
-        $viewer = $this->account('Viewer');
-        $viewer->forceFill(['all_branches' => false, 'branch_id' => $branch->id])->save();
-        $this->delete($path, ['confirm_code' => '001'])->assertSessionHasErrors('branch');
-        $this->assertEquals($branch->id, $viewer->refresh()->branch_id);
-        $viewer->forceFill(['branch_id' => null])->save();
-        $this->delete($path, ['confirm_code' => '001'])->assertRedirect('/pengaturan/cabang');
-        $this->assertDatabaseMissing('branches', ['id' => $branch->id]);
-        foreach (['created', 'updated', 'deleted'] as $event) {
-            $this->assertDatabaseHas('audit_logs', ['action' => 'branch.'.$event, 'subject_id' => $branch->id]);
-        }
-        $reserved = Branch::create(['name' => 'Impor', 'code' => '007']);
-        DB::table('import_batch_branches')->insert(['branch_id' => $reserved->id, 'import_batch_id' => DB::table('import_batches')->value('id')]);
-        $this->delete('/pengaturan/cabang/'.$reserved->id, ['confirm_code' => '007'])->assertSessionHasErrors('branch');
     }
 }

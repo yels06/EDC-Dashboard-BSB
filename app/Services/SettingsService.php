@@ -111,37 +111,4 @@ class SettingsService
             AuditLog::record('user.password_reset', $actor->id, 'user', $account->id);
         });
     }
-
-    public function saveBranch(User $actor, array $data, ?Branch $existing = null): void
-    {
-        $this->change($actor, function () use ($actor, $data, $existing) {
-            $branch = $existing ? Branch::lockForUpdate()->findOrFail($existing->id) : new Branch();
-            try {
-                $branch->fill($data)->save();
-            } catch (UniqueConstraintViolationException) {
-                throw ValidationException::withMessages(['code' => 'Kode cabang sudah dipakai.']);
-            }
-            AuditLog::record($existing ? 'branch.updated' : 'branch.created', $actor->id, 'branch', $branch->id);
-        });
-    }
-
-    public function deleteBranch(User $actor, Branch $target, ?string $confirmedCode): void
-    {
-        $this->change($actor, function () use ($actor, $target, $confirmedCode) {
-            // Periksa kembali bersama kunci cabang karena relasi bisa berubah sesudah dialog dibuka.
-            $branch = Branch::lockForUpdate()->findOrFail($target->id)->loadUsageForUpdate();
-            if ($branch->hasUsage()) {
-                throw ValidationException::withMessages([
-                    'branch' => "Cabang {$branch->code} tidak dapat dihapus. Masih terkait dengan {$branch->usageSummary()}.",
-                ]);
-            }
-            if ($confirmedCode !== $branch->code) {
-                throw ValidationException::withMessages([
-                    'branch' => 'Muat ulang halaman dan konfirmasikan kode cabang yang akan dihapus.',
-                ]);
-            }
-            $branch->delete();
-            AuditLog::record('branch.deleted', $actor->id, 'branch', $branch->id);
-        });
-    }
 }

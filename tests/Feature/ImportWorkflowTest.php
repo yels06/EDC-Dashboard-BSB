@@ -64,8 +64,7 @@ class ImportWorkflowTest extends TestCase
         $this->assertSame(['X01' => 'A', 'X02' => 'B'], collect($sample)->pluck('data.branch_code', 'data.terminal_code')->all());
 
         foreach ([['A', 'TEMP'], ['B', 'A'], ['A', 'B']] as [$original, $code]) {
-            $this->put('/pengaturan/cabang/'.$branches[$original], ['code' => $code, 'name' => 'Cabang '.$original])
-                ->assertSessionHasNoErrors()->assertRedirect('/pengaturan/cabang');
+            DB::table('branches')->where('id', $branches[$original])->update(['code' => $code]);
         }
         $this->assertSame($branches['A'], DB::table('branches')->where('code', 'B')->value('id'));
         $this->assertSame($branches['B'], DB::table('branches')->where('code', 'A')->value('id'));

@@ -107,9 +107,6 @@ class BankWorkbookImportTest extends TestCase
         ]);
         $this->assertDatabaseCount('machine_snapshots', 5);
         $this->assertDatabaseCount('import_batch_branches', 2);
-        $office = DB::table('branches')->where('code', '901')->value('id');
-        $this->get("/pengaturan/cabang/$office/ubah")->assertOk()->assertSee('0 akun, 1 mesin, 1 batch impor');
-        $this->delete("/pengaturan/cabang/$office", ['confirm_code' => '901'])->assertSessionHasErrors('branch');
 
         $duplicates = $this->transactionRows();
         $duplicates['ON US'][1] = $duplicates['ON US'][0];
